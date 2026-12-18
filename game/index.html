@@ -83,7 +83,7 @@ body.touch #me{left:calc(14px + var(--l));top:calc(128px + var(--t));bottom:auto
 @media(max-width:600px){.world{grid-template-columns:1fr}#sheet .pick{grid-template-columns:1fr}#sheet .pick .card{display:grid;grid-template-columns:96px 1fr;column-gap:10px}#sheet .pick .card>:first-child{grid-row:1/6;width:96px;height:72px}#sheet .pick .two img{height:60px}#sheet h2{font-size:30px}#map{font-size:13px}}
 </style>
 <div id="sheet" hidden><div role="dialog" aria-modal="true"></div></div>
-<div id="mute" hidden>Sound is off. Click anywhere or press a key to turn it on</div>
+<div id="mute" hidden>Sound is off. Tap, click or press a key to turn it on</div>
 <div id="boot"><h1>Foldframe</h1><p id="bootT">Building the city</p></div>
 <script type="module" src="./game.js"></script>
 <style>
@@ -100,4 +100,7 @@ button.go{background:var(--hot);color:#fff;border-color:#ff9a78}button.go:hover{
 #pow span,#tip{background:#0d1116d9;border:1px solid var(--line);border-radius:2px;color:var(--txt)}#pow .on{background:#7a3d12;color:#ffe3c4}#tip b{color:#ffb476}#mini{border:2px solid #0a0d11}#x i,#x em{outline-width:1px;outline-color:#000a}#lk{border-width:2px;border-color:#ff6a3a}#rl{border-width:1px;border-radius:0}
 #stick{background:#0d111666;border:1px solid #ffffff55}#stick b{background:#2a313b;border:1px solid #ffffff66}#pads button{background:#141920cc}#pads .big{background:#c93f1acc}#pads .on{background:#7a3d12}
 @media(max-width:820px){#bars{display:none}#panel{width:auto;border-left:0;border-top:1px solid var(--line)}#tabs{display:flex}.card .pic{height:76px}#bal .bal{display:none}}@media(max-height:820px) and (min-width:821px){#bars{display:none}.card .pic{height:84px}}
+@media(max-height:520px) and (min-width:600px){#panel{width:min(52vw,470px);gap:6px;padding:8px calc(10px + var(--r)) 8px 10px}#tabs{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none;flex:none}#tabs button,#tabs button:last-child{flex:none;min-height:38px;padding:0 11px;font-size:14px}#bars,#bal .bal{display:none}#bal{font-size:12px}#bal p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cards{flex:1;min-height:0}.card .pic{height:74px}#panel .go{min-height:44px;font-size:17px}#panel button{min-height:36px}#hangar h1{font-size:24px}}
+@media(max-height:520px){body:not(.touch) #mini{width:106px;height:106px}body:not(.touch) #goal{left:calc(132px + var(--l));top:calc(16px + var(--t));font-size:14px;max-width:190px}body:not(.touch) #me{width:210px;left:calc(14px + var(--l));bottom:calc(12px + var(--b))}body:not(.touch) #pow span{font-size:12px;padding:3px 0}body:not(.touch) #gun{font-size:15px;right:calc(16px + var(--r));bottom:calc(10px + var(--b))}body:not(.touch) #gun b{font-size:36px}body:not(.touch) #tip{font-size:14px}.hp{height:11px}}
+body.pad #stick,body.pad #pads{display:none}body.pad.touch #stick,body.pad.touch #pads{display:block}
 </style></body></html>

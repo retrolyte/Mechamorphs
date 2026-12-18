@@ -30,3 +30,5 @@ export const duck = () => { if (!AC) return; for (const k in amb) amb[k].g.gain.
 start();
 
 export const loaded = () => Object.keys(B).length + ' sounds, state ' + AC?.state;
+
+export const hush = v => { try { if (AC) v ? AC.suspend() : AC.resume(); } catch { } };
