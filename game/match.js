@@ -1,3 +1,4 @@
+import { LITE } from './lite.js';
 // Conquest: five flags, two teams, and the pilots who fight over them
 import * as T from 'three';
 import { ground, floor, solid, sight, FLAGS, HQ, RAMPS, CITY, SEA, HULL } from './city.js';
@@ -5,7 +6,7 @@ import { Unit, Brain, G, CLASS, wrap, rand } from './unit.js';
 import { botGear, KINDS } from './ranks.js';
 import { SLOTS } from './parts.js';
 const V = T.Vector3, t1 = new V(), t2 = new V(), clamp = T.MathUtils.clamp;
-export const SIDE = ['#4fb4ff', '#ff5a4a'], R_CAP = 36, SIZE = CITY ? 12 : 8;
+export const SIDE = ['#4fb4ff', '#ff5a4a'], R_CAP = 36, SIZE = LITE ? 6 : CITY ? 12 : 8; // phones get six a side
 
 // ---- finding the way: distance to every flag and headquarters, worked out on a grid of 6 metre squares ----
 const CS = 6, GX = CITY ? 306 : 190, GZ = CITY ? 256 : 190, HX = GX * CS / 2, HZ = GZ * CS / 2, N2 = GX * GZ, bad = new Uint8Array(N2), wet = new Uint8Array(N2), cell = (x, z) => clamp(Math.floor((z + HZ) / CS), 0, GZ - 1) * GX + clamp(Math.floor((x + HX) / CS), 0, GX - 1);
