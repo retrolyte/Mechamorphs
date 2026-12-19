@@ -2,10 +2,10 @@
 import { PARTS, WEAPONS, STARTER, PAINT, PRESTIGE, PLAIN, SLOTS, KIND, FINISH, PATTERN } from './parts.js';
 export const TOP = 30, WTOP = 10, PMAX = 10, KINDS = ['assault', 'heavy', 'support', 'scout'];
 export const ABOUT = {
-  assault: { n: 'Assault', d: 'A fast, upright frame. Guns that flip into blades, skating jets, wall climbing and a cable.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
-  heavy: { n: 'Heavy', d: 'An armored crab. Digs in to fire, pinches up close and walks straight up walls.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
-  support: { n: 'Support', d: 'An armored truck. Repairs teammates around it and rams anything in the road.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
-  scout: { n: 'Scout', d: 'A light helicopter. Drops bombs and finds targets, but cannot take much.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };
+  assault: { n: 'Assault', d: 'Quick and up close. Folds into a fast truck to cross the map and ram.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
+  heavy: { n: 'Heavy', d: 'The toughest frame. Folds into a crab that digs in to fire, pinches, and walks straight up walls.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
+  support: { n: 'Support', d: 'Keeps the team alive. Repairs everyone nearby, and folds into an armored truck.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
+  scout: { n: 'Scout', d: 'Light and hard to pin down. Folds into a helicopter that drops bombs and finds targets.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };
 // what each class starts with, and the order the rest arrives in: one thing every rank from 2 to 30
 const KIT = { assault: ['edge', 'splitter'], heavy: ['bore', 'splitter'], support: ['bore', 'edge'], scout: ['edge', 'bore'] };
 const ORDER = {
