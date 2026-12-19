@@ -13,6 +13,7 @@ export const STAGES = [
   { k: 'smoke', n: 'Firefight, no smoke', off: ['smoke'] },
   { k: 'shadow', n: 'Firefight, no shadows', off: ['shadow'] },
   { k: 'res', n: 'Firefight, 60% resolution', off: ['res'] },
+  { k: 'tiny', n: 'Firefight, tiny picture', off: ['tiny'] },
   { k: 'glow', n: 'Firefight, no glow', off: ['glow'] },
   { k: 'rivals', n: 'Firefight, rivals hidden', off: ['mechs'] },
   { k: 'city', n: 'Firefight, buildings hidden', off: ['city'] },
