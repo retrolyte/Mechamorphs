@@ -16,7 +16,7 @@ export const STAGES = [
   { k: 'rivals', n: 'Firefight, rivals hidden', off: ['mechs'] },
   { k: 'city', n: 'Firefight, buildings hidden', off: ['city'] },
   { k: 'hud', n: 'Firefight, no map or bars', off: ['hud'] },
-  { k: 'flat', n: 'Firefight, map and bars on one layer', off: ['flat'] },
+  { k: 'layers', n: 'Firefight, old map and bars', off: ['layers'] },
   { k: 'chain', n: 'Firefight, old many-step picture', off: ['chain'] },
   { k: 'plain', n: 'Firefight, flat colors', off: ['plain'] },
   { k: 'bare', n: 'Only ground and sky', off: ['bare', 'mechs', 'fire', 'hud'] },
@@ -24,7 +24,7 @@ export const STAGES = [
   { k: 'again', n: 'Full firefight again', off: [] }];
 const NAME = { smoke: 'Smoke and explosions', shadow: 'Shadows', tiny: 'The number of pixels', rivals: 'Enemy mechs', city: 'Buildings', hud: 'The map and bars' };
 // what the numbers mean, and the least that has to go to run smoothly
-export function verdict(R) { const by = Object.fromEntries(R.map(r => [r.k, r])), full = (by.full.ms + by.again.ms) / 2, save = Object.keys(NAME).map(k => ({ k, n: NAME[k], ms: Math.max(0, full - by[k].ms) })).sort((a, b) => b.ms - a.ms), cpu = by.full.js + by.full.dr, gpu = by.full.gpu, g = k => save.find(s => s.k === k).ms;
+export function verdict(R) { const by = Object.fromEntries(R.map(r => [r.k, r])), full = (by.full.ms + by.again.ms) / 2, save = Object.keys(NAME).map(k => ({ k, n: NAME[k], ms: Math.max(0, full - by[k].ms) })).sort((a, b) => b.ms - a.ms), cpu = by.full.js + by.full.dr, gpu = (by.full.gpu + by.again.gpu) / 2, g = k => save.find(s => s.k === k).ms;
   const cuts = [['less', .55, g('smoke') * .5], ['shadow', 0, g('shadow')], ['res', .8, g('tiny') * .36]], pick = want => { let t = full; const o = {}; for (const [k, v, ms] of cuts) { if (t <= want) break; if (ms < .4) continue; t -= ms * .85; o[k] = v; } if (t > want && g('tiny') > 1) { t -= g('tiny') * .85 * .25; o.res = .62; } return { t, o }; };
-  const a = pick(14.5), b = pick(28.5), best = a.t <= 15.6 ? { ...a, fps: 60 } : { ...b, fps: 30 };
-  return { full, save, cpu, gpu, side: gpu > cpu * 1.25 ? 'gpu' : cpu > gpu * 1.25 ? 'cpu' : 'both', hot: by.again.ms > by.full.ms * 1.15, best }; }
+  const a = pick(18.5), b = pick(34), best = a.t <= 28 ? { ...a, fps: 60 } : { ...b, fps: 30 };
+  return { full, save, cpu, gpu, side: full < 18.5 ? 'ok' : gpu > cpu * 1.25 ? 'gpu' : cpu > gpu * 1.25 ? 'cpu' : 'both', hot: by.again.ms > by.full.ms * 1.15, best }; }
