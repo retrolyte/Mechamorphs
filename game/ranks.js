@@ -2,10 +2,10 @@
 import { PARTS, WEAPONS, STARTER, PAINT, PRESTIGE, PLAIN, SLOTS, KIND, FINISH, PATTERN } from './parts.js';
 export const TOP = 30, WTOP = 10, PMAX = 10, KINDS = ['assault', 'heavy', 'support', 'scout'];
 export const ABOUT = {
-  assault: { n: 'Assault', d: 'Quick and up close. Folds into a fast truck to cross the map and ram.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
-  heavy: { n: 'Heavy', d: 'The toughest frame. Folds into a crab that digs in to fire, pinches, and walks straight up walls.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
+  assault: { n: 'Assault', d: 'Quick and up close. Folds into a wolf that outruns everything on the ground, pounces, and kicks off walls onto the rooftops.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
+  heavy: { n: 'Heavy', d: 'The toughest frame. Pick its form: a crab that walks up walls, or a howitzer that can hit anything on the map.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
   support: { n: 'Support', d: 'Keeps the team alive. Repairs everyone nearby, and folds into an armored truck.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
-  scout: { n: 'Scout', d: 'Light and hard to pin down. Folds into a helicopter that drops bombs and finds targets.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };
+  scout: { n: 'Scout', d: 'Light and hard to pin down. Folds into a helicopter that drops bombs. Everything it flies over shows up on every teammate\'s map, howitzers included.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };
 // what each class starts with, and the order the rest arrives in: one thing every rank from 2 to 30
 const KIT = { assault: ['edge', 'splitter'], heavy: ['bore', 'splitter'], support: ['bore', 'edge'], scout: ['edge', 'bore'] };
 const ORDER = {
@@ -21,7 +21,7 @@ export const PATR = [1, 6, 10, 14, 18, 24], FINR = [1, 8, 1, 26, 20], PAINTR = [
 export const need = r => 500 + 85 * (r - 1), wneed = l => 260 + 130 * (l - 1);
 export const rankOf = xp => { let r = 1; while (r < TOP && xp >= need(r)) xp -= need(r++); return { r, at: xp, of: r < TOP ? need(r) : 0 }; }, wlOf = xp => { let l = 1; while (l < WTOP && xp >= wneed(l)) xp -= wneed(l++); return { l, at: xp, of: l < WTOP ? wneed(l) : 0 }; };
 export const fullXp = Array.from({ length: TOP - 1 }, (_, i) => need(i + 1)).reduce((a, b) => a + b, 0);
-export const freshClass = c => ({ xp: 0, pr: 0, best: 1, keep: [], gear: { ...STARTER, weapons: [...KIT[c]] }, paint: -1, cust: {}, att: {} });
+export const freshClass = c => ({ xp: 0, pr: 0, best: 1, keep: [], gear: { ...STARTER, weapons: [...KIT[c]] }, paint: -1, cust: {}, att: {}, pick: '' });
 export const freshRanks = () => ({ cls: 'assault', cl: Object.fromEntries(KINDS.map(c => [c, freshClass(c)])), wep: {}, stat: { kills: 0, deaths: 0, caps: 0, wins: 0, played: 0 } });
 export const rk = (S, c = S.cls) => rankOf(S.cl[c].xp).r, wl = (S, k) => wlOf(S.wep[k] || 0).l;
 export const hasPart = (S, k, c = S.cls) => !!S.all || S.cl[c].keep.includes(k) || rk(S, c) >= UNLOCK[c][k];
