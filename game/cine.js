@@ -50,7 +50,7 @@ let X_ = null;
 
 // what a scene is handed: its cast, the carrier, and a few loud things
 export class Stage {
-  constructor(o) { Object.assign(this, o); X_ = this; this.cast_ = []; }
+  constructor(o) { Object.assign(this, o); this.on_ = this.titan.on; this.titan.on = {}; X_ = this; this.cast_ = []; }
   // borrow one of the bots. Nothing hurts it unless it is cast as somebody who gets hurt
   cast(team, cls, x, z, yaw, o = {}) {
     const idle = p => p.u.team === team && !this.cast_.some(a => a.u === p.u), p = this.pilots.find(p => p.u.cls === cls && p.u.cls0 === undefined && idle(p)) || this.pilots.find(p => p.u.cls0 !== undefined && p.u.cls === cls && idle(p)) || this.pilots.find(p => p.u.cls0 === undefined && idle(p)) || this.pilots.find(idle); if (!p) return null; const u = p.u; let re = 0; if (u.cls !== cls) { const don = this.pilots.find(q => q.cls === cls && q.u.team === team), dg = don.u.gear0 || don.u.gear; u.cls0 ??= u.cls; u.gear0 ??= u.gear; u.cls = cls; u.gear = { ...dg, weapons: [...dg.weapons] }; re = 1; } u.pick0 ??= u.pick; u.pick = o.pick ?? (cls === 'heavy' ? 'ape' : cls === 'scout' ? 'heli' : ''); if (re || Object.keys(u.broke || {}).length || u.m.alt !== u.alt) { u.m.alt = u.alt; u.m.dress(u.gear, u.paint); } u.reset(); u.m.kind = null; u.m.form = u.m.t = 0; if (o.form) { u.m.kind = u.alt; u.m.form = u.m.t = 1; if (u.m.worn && 'feet' in u.m.worn) u.m.worn.feet = u.m.worn.yaw = null; }
@@ -62,6 +62,8 @@ export class Stage {
   ship(z, phase) { const S = this.titan; S.launch(0); S.side = -1; S.phase = phase; S.t = 0; S.sp = phase === 'up' ? 14 : 0; S.y = 0; S.yaw = 0; S.w = 0; S.rise = phase === 'up' ? 1 : 4; S.p.set(-393, 0, z); S.step(1e-4, []); S.open = 0; return S; }
   tall(x, z) { return BUILDINGS.filter(b => !b.dead && !b.hurt && b.hs && !b.bridge && Math.abs(b.x + b.nx * 2.5 - x) < 60 && Math.abs(b.z + b.nz * 2.5 - z) < 130 && b.top > 60 && b.top < 190).sort((p, q) => (q.z + q.nz * 5) - (p.z + p.nz * 5))[0]; }
   free() { for (const q of this.cast_) { const u = q.u; u.dead = 1; u.still = 0; u.m.g.visible = false; } this.cast_.length = 0; this.titan?.hide(); }
-  done() { this.free(); for (const p of this.pilots) if (p.u.cls0 !== undefined || p.u.pick0 !== undefined && p.u.pick !== p.u.pick0) { if (p.u.cls0 !== undefined) { p.u.cls = p.u.cls0; p.u.gear = p.u.gear0; p.u.cls0 = p.u.gear0 = undefined; } p.u.pick = p.u.pick0; p.u.m.alt = p.u.alt; p.u.m.dress(p.u.gear, p.u.paint); } }
+  // the walker, already up and on its way from one place to another
+  walk(x, z, tx, tz) { const W = this.titan; W.launch(0); W.stage(x, z, Math.atan2(tx - x, tz - z), [[tx, tz], [tx + (tx - x) * 4, tz + (tz - z) * 4]]); return W; }
+  done() { this.free(); this.titan.on = this.on_; for (const p of this.pilots) if (p.u.cls0 !== undefined || p.u.pick0 !== undefined && p.u.pick !== p.u.pick0) { if (p.u.cls0 !== undefined) { p.u.cls = p.u.cls0; p.u.gear = p.u.gear0; p.u.cls0 = p.u.gear0 = undefined; } p.u.pick = p.u.pick0; p.u.m.alt = p.u.alt; p.u.m.dress(p.u.gear, p.u.paint); } }
 }
-export { mix, sm };
+export { mix, sm, path, ahead, aimAt, fold };
