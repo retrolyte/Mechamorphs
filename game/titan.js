@@ -13,11 +13,11 @@ const BOX = [[-22, 22, -112, 42, -12, DECK], [-13, 13, 42, 112, -12, DECK], [21,
 const GUNS = [[0, 94, 0], [16, 32, 0], [-15, -96, Math.PI], [15, -70, Math.PI]], GN = ['Bow gun', 'Port gun', 'Stern gun', 'Aft gun'], JOINTS = [[26, 5, 50, 'Left shoulder'], [-26, 5, 50, 'Right shoulder'], [25, 5, -50, 'Left hip'], [-25, 5, -50, 'Right hip']];
 
 // the mechs' own armour, at a ship's scale: bigger plates, seams between them, streaks running down from the seams
-const armour = o => { const m = toon(o, 1), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); const R = (a, b) => { if (!s.fragmentShader.includes(a)) throw Error('carrier paint ' + a); s.fragmentShader = s.fragmentShader.replace(a, b); }; R('UVa=q/4.1+', 'UVa=q/13.+'); R('smoothstep(90.,18.,vViewPosition.z)', 'smoothstep(260.,40.,vViewPosition.z)');
+export const armour = o => { const m = toon(o, 1), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); const R = (a, b) => { if (!s.fragmentShader.includes(a)) throw Error('carrier paint ' + a); s.fragmentShader = s.fragmentShader.replace(a, b); }; R('UVa=q/4.1+', 'UVa=q/13.+'); R('smoothstep(90.,18.,vViewPosition.z)', 'smoothstep(260.,40.,vViewPosition.z)');
   R('worn=fin<.5?1.', 'worn=fin<.5?.5'); R('c=mix(c,vec3(.86),dc.r*.85*step(fin,2.5));c=mix(c,pc*.9+.04,dc.g*.8);', ''); R('BN.xy*smooth', 'BN.xy*.6*smooth');
   R('c*=.84+.24*dc.b;', `c*=.84+.24*dc.b;{vec2 ps=vec2(11.,5.6),pq=q/ps+vPid*.23;pq.x+=ph(vec3(floor(pq.y),7.,1.))*.8;vec2 pf=fract(pq),pd=min(pf,1.-pf)*ps,fw=max(fwidth(q),vec2(.001));float rnd=ph(vec3(floor(pq),2.)),fa=1.-smoothstep(.35,1.6,max(fw.x,fw.y)),ln=1.-smoothstep(.05,.05+max(fw.x,fw.y),min(pd.x,pd.y));vec2 rv=abs(fract(q/.8)-.5)*.8;float rivet=step(length(rv),.085)*step(min(pd.x,pd.y),.45)*(1.-smoothstep(.05,.2,max(fw.x,fw.y)));c*=mix(1.,.9+.17*rnd,fa*.9+.1);c*=1.-ln*.55*fa;c*=1.+rivet*.5;float st=pn(vec3(q.x*1.7,q.y*.16,vPid))*smoothstep(3.2,0.,pd.y+.6)*(1.-a.y);c=mix(c,vec3(.085,.06,.045),clamp(st*1.1-.32,0.,.62)*fa);}`); }; m.customProgramCacheKey = () => 'carrier'; return m; };
 // ---- something on the carrier that can be shot off it ----
-class Part {
+export class Part {
   constructor(ship, n, k, hp, r) { Object.assign(this, { ship, name: n, k, r, max: hp, hp, dead: 0, team: 0, cls: 'carrier', small: 1, boss: 1, p: new V(), c: new V(), m: new V(), v: new V(), sh: 0, shMax: 0, stag: 0, under: 0, stalk: 0, hit: 9, yaw: 0, gear: {}, lv: {} }); }
   mid(v = new V()) { return v.copy(this.m); }
   probe(a, b, pad = .3) { if (this.dead) return null; t2.copy(b).sub(a); const A = t2.lengthSq() || 1, q = t3.copy(a).sub(this.c), R = this.r + pad, B = q.dot(t2), C = q.lengthSq() - R * R; if (C <= 0) return { n: 'body', t: 0, x: a.x, y: a.y, z: a.z }; const D = B * B - A * C; if (D < 0) return null; const t = (-B - Math.sqrt(D)) / A; return t < 0 || t > 1 ? null : { n: 'body', t, x: a.x + t2.x * t, y: a.y + t2.y * t, z: a.z + t2.z * t }; }
@@ -70,7 +70,7 @@ export class Titan {
   world(x, y, z, out) { return out.set(this.p.x + x * HULL.c + z * HULL.s, SEA + this.y + y, this.p.z - x * HULL.s + z * HULL.c); }
   // is this somewhere on the ship, or just above it
   over(p, m = 0) { if (!HULL.on) return false; const dx = p.x - this.p.x, dz = p.z - this.p.z, u = dx * HULL.c - dz * HULL.s, w = dx * HULL.s + dz * HULL.c; return Math.abs(w) < 128 + m && Math.abs(u) < 36 + m && BOX.some(b => u > b.x0 - m && u < b.x1 + m && w > b.z0 - m && w < b.z1 + m) ? p.y - SEA - this.y : false; }
-  get alive() { return !!this.phase && this.phase !== 'die' && this.phase !== 'wreck'; } get docked() { return this.phase === 'hold' || this.phase === 'up'; } get ready() { return this.alive && this.phase !== 'in' && this.phase !== 'turn'; }
+  get top() { return SEA + this.y + 62; } get alive() { return !!this.phase && this.phase !== 'die' && this.phase !== 'wreck'; } get docked() { return this.phase === 'hold' || this.phase === 'up'; } get ready() { return this.alive && this.phase !== 'in' && this.phase !== 'turn'; }
   get hp() { return this.parts.reduce((a, q) => a + q.hp, 0); } get max() { return this.parts.reduce((a, q) => a + q.max, 0); }
   // which of the four berths it is at or coming to, for the bots
   get berth() { return this.docked ? (this.side > 0 ? 0 : 1) + (this.team ? 2 : 0) : -1; }

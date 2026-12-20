@@ -63,7 +63,7 @@ export function Comms(X) {
   // ---- what the radio notices on its own ----
   let chk = 0, said = {}; const once = k => !said[k] && (said[k] = 1), has = t => match.flags.filter(f => f.own === t).length, fid = f => `${map}${f.id.toLowerCase()}`;
   function watch() { const [a, b] = match.score, L = match.limit, hi = Math.max(a, b);
-    if (hi >= L / 2 && once('half')) { if (!CITY) put(a === b ? 'c_close' : a > b ? 'c_halfup' : 'c_halfdown', 5, 14); put(b > a ? 'n_lead' : 'n_behind', 3, 22, CITY ? 8 : 3); }
+    if (hi >= L / 2 && once('half')) { put(b > a ? 'n_lead' : 'n_behind', 3, 26, 12); }
     if (hi >= L * .87 && once('end')) { put(Math.abs(a - b) < L * .05 ? 'c_close' : a > b ? 'c_nearwin' : 'c_nearloss', 6, 14); if (Math.random() < .7) put(b > a ? 'n_nearwin' : 'n_nearloss', 4, 16, 2); }
     if (match.clock > 20 && !has(0) && cool('none', 120)) put('c_none', 4, 8);
     if (!cur && quiet > 34 && match.clock > 40 && cool('jeer', 80)) { put(['n_jeer1', 'n_jeer2'], 2); if (Math.random() < .6) put(['c_ans1', 'c_ans2', 'c_ans3', 'c_ans4'], 2, 12, 1.5); }
@@ -77,7 +77,7 @@ export function Comms(X) {
     start() { clear(); said = {}; gap = .6; quiet = 99; busy = air = duckT = 0; voxGain(.82); for (const k in last) delete last[k]; for (const k in mine) delete mine[k]; load()?.then?.(() => begin()) || begin(); },
     taken(f, t, here) { if (t === 0) { if (has(0) === match.flags.length) put('c_all', 4, 9); else if (here || Math.random() < .55) put('c_take_' + fid(f), here ? 2 : 1, 7); if (!here && Math.random() < .22 && cool('nl', 45)) put(['n_lost1', 'n_lost2'], 1, 9, 1); } else { const own = 'n_take_' + fid(f); if (Math.random() < .42 && cool('nt', 24)) { put(C?.[own] && Math.random() < .7 ? own : ['n_take1', 'n_take2', 'n_take3'], here ? 2 : 1, 7); if (Math.random() < .35) put(['c_ans1', 'c_ans2', 'c_ans3', 'c_ans4'], 2, 13, 2); } else if (here || Math.random() < .6) put('c_lost_' + fid(f), here ? 2 : 1, 7); } },
     falling(f) { const l = ours().filter(p => Math.hypot(p.u.p.x - f.x, p.u.p.z - f.z) < 90); if (l.length && cool('fall', 15)) tell(rnd(l), 'losing', f); },
-    ship(t) { put(t ? 'c_shipthem' : 'c_shipus', 5, 12); if (t) put('n_ship', 4, 18, 2); }, sunk(t) { put(t ? 'c_sunk' : 'c_shiplost', 5, 10); },
+    ship(t) { put(CITY ? t ? 'c_shipthem' : 'c_shipus' : t ? 'c_walkthem' : 'c_walkus', 5, 12); if (t) put(CITY ? 'n_ship' : 'n_walk', 4, 18, 2); }, sunk(t) { put(CITY ? t ? 'c_sunk' : 'c_shiplost' : t ? 'c_walkdown' : 'c_walklost', 5, 10); },
     streak(n) { if (n === 5) put('c_streak1', 3, 7); if (n === 10) put('c_streak2', 3, 7); }, died() { close_(); if (Math.random() < .3 && cool('kill', 50)) put(['n_kill1', 'n_kill2', 'n_kill3'], 2, 4, .6); },
     patched() { const p = match.cmd?.who[0]; match.cmd = null; yes(p ? [p] : [], 'fixdone'); },
     over(w) { Q = []; match.cmd = null; if (cur) { shush(); end(); } gap = .5; put(w === 0 ? ['c_win1', 'c_win2'] : w < 0 ? 'c_draw' : ['c_loss1', 'c_loss2'], 9, 20); if (w >= 0) put(w ? ['n_win1', 'n_win2'] : 'n_loss1', 8, 26, 1); } };
