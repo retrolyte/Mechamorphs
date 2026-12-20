@@ -10,7 +10,7 @@ const free = o => { for (const k in o) { o[k].removeFromParent(); o[k].traverse(
 // walk a list of [time, x, y, z] and give the place at time t
 const along = (L, t, out) => { let i = 0; while (i < L.length - 2 && t > L[i + 1][0]) i++; const A = L[i], B = L[i + 1], k = sm((t - A[0]) / (B[0] - A[0])); return out.set(mix(A[1], B[1], k), mix(A[2], B[2], k), mix(A[3], B[3], k)); };
 // tools for putting bones in place, all measured in the mech's own space
-function kit(inv, j) {
+export function kit(inv, j) {
   const loc = n => new T.Matrix4().multiplyMatrices(inv, j[n].matrixWorld), at = (m, x, y, z) => new V(x, y, z).applyMatrix4(m), dir = (m, x, y, z) => new V(x, y, z).transformDirection(m), rq = m => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(m)), turn = (x, y = 0, z = 0) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z)), end = (p, q, l) => new V(0, -l, 0).applyQuaternion(q).add(p);
   const bq = (a, b, x) => { by.subVectors(a, b).normalize(); bx.copy(x).addScaledVector(by, -x.dot(by)).normalize(); bz.crossVectors(bx, by); return new T.Quaternion().setFromRotationMatrix(M.makeBasis(bx, by, bz)); };
   const bend = (A, C, a, b, pole) => { const d = a1.subVectors(C, A), D = clamp(d.length(), Math.abs(a - b) + .06, a + b - .015); d.normalize(); const x = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)), q = a2.copy(pole).addScaledVector(d, -pole.dot(d)).normalize(); return { k: new V().copy(A).addScaledVector(d, x).addScaledVector(q, h), c: new V().copy(A).addScaledVector(d, D) }; };

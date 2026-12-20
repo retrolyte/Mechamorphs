@@ -4,7 +4,7 @@ export const TOP = 30, WTOP = 10, PMAX = 10, KINDS = ['assault', 'heavy', 'suppo
 export const ABOUT = {
   assault: { n: 'Assault', d: 'Quick and up close. Folds into a wolf that outruns everything on the ground, pounces, and kicks off walls onto the rooftops.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
   heavy: { n: 'Heavy', d: 'The toughest frame. Pick its form: a gorilla that throws mechs around and climbs walls, or a howitzer that can hit anything on the map.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
-  support: { n: 'Support', d: 'Keeps the team alive. Repairs everyone nearby, and folds into an armored truck.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
+  support: { n: 'Support', d: 'Keeps the team alive. Repairs everyone nearby, and folds into an armored truck, or plants itself and becomes a railgun.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
   scout: { n: 'Scout', d: 'Light and hard to pin down. Pick its form: a helicopter that drops bombs, or a scorpion that tunnels under the ground and bursts up beneath people. Both show your team where the enemy is.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };
 // what each class starts with, and the order the rest arrives in: one thing every rank from 2 to 30
 const KIT = { assault: ['edge', 'splitter'], heavy: ['bore', 'splitter'], support: ['bore', 'edge'], scout: ['edge', 'bore'] };
