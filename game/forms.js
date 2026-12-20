@@ -121,7 +121,7 @@ const SS = {
   // the end: a bulb with a hooked blade
   sting: () => [cyl(.36, .36, .7, 'F', [0, 0, 0], [0, 0, 90], 14), lathe([[.001, -1.25], [.36, -1.05], [.56, -.6], [.5, -.15], [.3, .12]], 'A', {}, 18), ...[0, 1, 2].map(i => lathe([[.5 - i * .05, -.05], [.62 - i * .06, 0], [.5 - i * .05, .05]], 'G', { p: [0, -.35 - i * .26, 0] }, 18)), loft([[-2.75, .03, .05, .01, -.95], [-2.2, .14, .26, .04, -.5], [-1.6, .26, .42, .08, -.16], [-.95, .34, .46, .1]], 'M'), loft([[-1.7, .16, .16, .04, .02], [-.7, .3, .24, .07, .3], [-.1, .2, .16, .05, .34]], 'B'), ...[1, -1].map(s => ball(.09, 'L', [s * .46, -.62, .16]))] };
 const SROW = [[1.62, 2.7, 4.4], [.72, .6, 5.1], [-.2, -1.5, 4.9]], SHOME = [1, -1].flatMap(s => [...SROW.map(([, z, x]) => [s * x, z]), [s * 3.5, -3.5]]); // three carried legs and one of the mech's own, left then right
-const TAIL = { curl: [22, 52, 84, 110, 134, 156, 176, 206], worn: [52, 104, 150, 176, 184, 186, 190, 222], stab: [78, 112, 140, 160, 174, 184, 198, 216], cock: [8, 40, 78, 112, 146, 176, 206, 250], gun: [26, 56, 88, 116, 140, 160, 174, 190] };
+const TAIL = { curl: [22, 52, 84, 110, 134, 156, 176, 206], worn: [38, 48, 57, 64, 69, 77, 93, 124], stab: [78, 112, 140, 160, 174, 184, 198, 216], cock: [8, 40, 78, 112, 146, 176, 206, 250], gun: [26, 56, 88, 116, 140, 160, 174, 190] };
 export class Scorp {
   constructor(g, mk) { this.g = g; this.o = {}; const add = (k, s) => { const r = k.endsWith('R'), o = mk('scp' + s + (r ? 'R' : ''), SS[s], r ? -1 : 1); g.add(o); this.o[k] = o; }; for (const n of 'LR') { for (const i of [0, 1, 2]) { add('u' + i + n, 'sU'); add('l' + i + n, 'sL'); } for (const s of ['rail', 'cB', 'cT', 'man']) add(s + n, s); } add('face', 'face'); for (let i = 0; i < 7; i++) add('t' + i, 'link'); add('sting', 'sting'); this.rest(); }
   rest() { Object.assign(this, FRESH(), { ta: [...TAIL.curl], ty: 0, tip: new V(0, 6, 0), tq: new T.Quaternion(), claw: [0, 1].map(() => ({ p: new V(), open: .3, live: 0 })), dive: 0 }); }
@@ -140,7 +140,7 @@ export class Scorp {
   }
   tap(u, f, i, G, s) { if ((u.under || 0) > .3) return; if (u.me || Math.random() < .25) G.snd('step', f.w, 1.5 + (i % 4) * .05, (u.me ? .15 : .18) * (.6 + Math.min(1, s / 26))); if (Math.random() < .3) G.fx.smoke(f.w, 1, .4, '#e8dcc0', 3, .6); }
   lean(j, e) { const b = j.body; b.position.y += this.y * e; b.position.x += this.sway * e; b.position.z += this.z * e; b.rotation.x -= this.pitch * e; b.rotation.z += this.roll * e; }
-  // t: 0 standing mech, 1 scorpion. The tail hangs curled up the back, six legs are folded beside the pack, the pincers lie along the forearms
+  // t: 0 standing mech, 1 scorpion. The tail hangs down behind, six legs are folded beside the pack, the pincers lie along the forearms
   place(inv, j, t, time = 0) {
     const o = this.o, win = (a, b) => sm((t - a) / (b - a)), eL = win(.08, .74), eF = win(.22, .84), eT = win(.12, .85), K = kit(inv, j), { at, dir, rq, turn, end, bq, bend, put, loc } = K, B = loc('body'), Tm = loc('torso'), bQ = rq(B), tq = rq(Tm), F = this.feet || SHOME.map(([x, z]) => ({ l: new V(x, 0, z), k: 0 })), set = (k, p, q, sc = 1) => { o[k].position.copy(p); o[k].quaternion.copy(q); o[k].scale.setScalar(sc); };
     for (const [n, s, b0] of [['L', 1, 0], ['R', -1, 4]]) {
@@ -154,8 +154,8 @@ export class Scorp {
         const worn = c2.clone().multiply(turn(0, 0, s * 2.92 * (1 - eF))), out = new V(s * .72, .1, -.12).multiplyScalar(1 - eF).applyQuaternion(c2), cp = p3.clone().add(out), cq = worn.slerp(w3, eF ** 3), sc = mix(.74, 1, eF); set('cB' + n, cp, cq, sc); set('cT' + n, new V(-s * .42, -1.12, 0).multiplyScalar(sc).applyQuaternion(cq).add(cp), cq.clone().multiply(turn(0, 0, -s * q_.open * eF)), sc);
         const a = put(n1, Tm, p1, c1), b = put(n2, a, p2, c2); put(n3, b, p3, q3.slerp(w3, eF), mix(1, .62, eF)); } }
     const fq = tq.clone().multiply(turn(mix(-.2, -.12, eL))), fp = at(Tm, 0, mix(1.9, 2.15, eL), mix(-.95, -.5, eL)); set('face', fp, fq, mix(.8, 1.06, eL)); for (const [n, s] of [['L', 1], ['R', -1]]) set('man' + n, new V(s * .3, .95, .12).multiplyScalar(o.face.scale.x).applyQuaternion(fq).add(fp), fq.clone().multiply(turn(0, 0, -s * (this.bite || .1))), o.face.scale.x);
-    // the tail: the same curl standing or not, only looser. Each link turns a little further than the last
-    const p = at(B, 0, -.72, -.32), sw = Math.sin(time * 1.1) * .05; let q = bQ.clone(); for (let i = 0; i < 8; i++) { const a = (mix(TAIL.worn[i] + Math.sin(time * 1.4 - i * .5) * 1.2, this.ta[i], eT)) * RAD, y = mix(sw, this.ty, eT) * (i + 1) / 8, sc = 1 - i * .055; q = bQ.clone().multiply(turn(a, 0, 0)).premultiply(Q2.setFromAxisAngle(a2.set(0, 1, 0), y)); set(i < 7 ? 't' + i : 'sting', p, q, sc * mix(.9, 1, eT)); if (i < 7) p.add(a1.set(0, -TL * sc * mix(.9, 1, eT), 0).applyQuaternion(q)); } this.tip.copy(p); this.tq.copy(q);
+    // the tail: standing up it hangs down behind and lifts again at the tip; as a scorpion it arches over the back. Each link turns a little further than the last
+    const p = at(B, 0, -.72, -.32), sw = Math.sin(time * 1.1) * .26; let q = bQ.clone(); for (let i = 0; i < 8; i++) { const a = (mix(TAIL.worn[i] + Math.sin(time * 1.4 - i * .5) * 2.4, this.ta[i], eT)) * RAD, y = mix(sw, this.ty, eT) * (i + 1) / 8, sc = 1 - i * .055; q = bQ.clone().multiply(turn(a, 0, 0)).premultiply(Q2.setFromAxisAngle(a2.set(0, 1, 0), y)); set(i < 7 ? 't' + i : 'sting', p, q, sc * mix(.78, 1, eT)); if (i < 7) p.add(a1.set(0, -TL * sc * mix(.78, 1, eT), 0).applyQuaternion(q)); } this.tip.copy(p); this.tq.copy(q);
   }
 }
 // ================ the helicopter ================
