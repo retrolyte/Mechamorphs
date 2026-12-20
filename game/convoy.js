@@ -59,23 +59,32 @@ export class Hauler {
 }
 
 // ---- the rules ----
+// one place per checkpoint for each side, and nobody else's. Attackers come in at the last checkpoint, defenders at the next one; in the canyon they get both rims
+const at = (s, n) => { const q = road(s, {}); return { x: q.x, z: q.z, n, cv: 1 }; }, CAMP = [[at(-82, 'The ruins')], [at(STOPS[0] - 14, 'Old town')], [at(STOPS[1] - 14, 'The canyon rim')], [at(STOPS[2] - 14, 'The narrows')]], RIM = at(STOPS[2], '');
+const POST = [[at(STOPS[0] + 150, 'The dunes')], [at(STOPS[1] + 88, 'The canyon mouth')], [{ x: mid(RIM.z) + wide(RIM.z) + 78, z: RIM.z, n: 'West rim', cv: 1 }, { x: mid(RIM.z) - wide(RIM.z) - 78, z: RIM.z, n: 'East rim', cv: 1 }], [{ x: -470, z: -452, n: 'Beyond the gate', cv: 1 }]];
+export const SETUP = 25, PEN = 34;
 export class Convoy {
   constructor(match, scene) { this.M = match; this.h = new Hauler(scene); this.f = { id: '◆', n: 'the hauler', cv: 1, i: 0, x: 0, z: 0, y: 0, own: -1, p: 0, n0: 0, n1: 0, fight: false }; this.res = []; this.LEGS = LEGS; this.STOPS = STOPS; this.LONG = LONG; }
   start() { this.res = []; this.begin(0); }
   // r 0: we attack. r 1: we defend
-  begin(r) { Object.assign(this, { r, att: r, got: 0, cap: 0, awake: 0, far: 0, T: 220, hang: 0, idle: 0, wait: 8, end: 0, n: 0, m: 0, rate: 0, why: '' }); this.h.set(0, r); this.track(); }
+  begin(r) { Object.assign(this, { r, att: r, got: 0, cap: 0, awake: 0, far: 0, T: 200, hang: 0, idle: 0, wait: SETUP, gate: 1, end: 0, n: 0, m: 0, rate: 0, why: '' }); this.h.set(0, r); this.track(); }
   track() { const f = this.f, h = this.h; f.x = h.p.x; f.z = h.p.z; f.y = h.gy; }
   get stage() { return Math.min(LEGS.length - 1, this.got); } get goal() { return STOPS[this.stage]; } get floor() { return this.got ? STOPS[this.got - 1] : 0; }
-  // where each side comes back in. Attackers behind it, defenders up ahead, and on top of the canyon while it is down there
-  place(team, side = 0) { const a = team === this.att, s = a ? Math.max(-START + 12, this.h.s - 80) : Math.min(LONG + 30, this.h.s + (this.awake ? 185 : 190)), q = road(s, {}); let x = q.x, z = q.z; if (!a && ground(x, z) < -9) { const k = side || (Math.random() < .5 ? 1 : -1); x = mid(z) + k * (wide(z) + 78); } return { x, z, n: a ? 'Behind the hauler' : 'Up the road', cv: 1 }; }
+  spots(team) { return (team === this.att ? CAMP : POST)[this.stage]; }
+  place(team) { const l = this.spots(team); return l[Math.random() * l.length | 0]; }
+  get pen() { const q = CAMP[0][0]; return this.pen_ ||= { x: q.x, z: q.z, cv: 1, near: 24 }; }
+  // a place to hold, further along: either side of the road, and up on the rims in the canyon
+  guard(k) { const s = Math.min(LONG - 4, this.h.s + (this.wait > 0 ? 50 : 60) + (k % 3) * 34 + Math.random() * 22), q = road(s, {}), l = (k % 2 ? 1 : -1) * (16 + Math.random() * 26); let x = q.x + Math.cos(q.yaw) * l, z = q.z - Math.sin(q.yaw) * l, up = 0; if (ground(q.x, q.z) < -14 && k !== 2) { x = mid(q.z) + (k % 2 ? 1 : -1) * (wide(q.z) + 14); z = q.z; up = 1; } return { x, z, s, up, g: this.stage, post: 1, cv: 1, near: 14 }; }
+  // while the defenders set up, the attackers are held inside the gate and nobody can be hurt
+  hold(u) { if (!(this.wait > 0)) return; u.fresh = Math.max(u.fresh || 0, G.time + .3); if (u.team !== this.att || u.dead) return; const q = CAMP[0][0], x = u.p.x - q.x, z = u.p.z - q.z, d = Math.hypot(x, z), R = PEN - 3; if (d > R) { u.p.x = q.x + x / d * R; u.p.z = q.z + z / d * R; const o = (u.v.x * x + u.v.z * z) / d; if (o > 0) { u.v.x -= o * x / d; u.v.z -= o * z / d; } } }
   step(dt) {
     const h = this.h, M = this.M, f = this.f, on = M.on.cv || {}, A = this.att; if (this.end) { h.step(dt, M.units(), 0); this.track(); if ((this.end -= dt) <= 0) this.next(); return; }
-    f.n0 = f.n1 = 0; for (const u of M.units()) { if (u.dead || Math.abs(u.p.x - f.x) > NEAR || Math.hypot(u.p.x - f.x, u.p.z - f.z) > NEAR || Math.abs(u.p.y - h.gy - 4) > 15) continue; u.team ? f.n1++ : f.n0++; if (u.team === A && this.awake && u.hit > 2.5 && u.hp < u.max) u.hp = Math.min(u.max, u.hp + u.max * .022 * dt); }
-    const n = this.n = A ? f.n1 : f.n0, m = this.m = A ? f.n0 : f.n1; f.fight = n > 0 && m > 0; let v = 0; if (this.wait > 0) { this.wait -= dt; h.step(dt, M.units(), 0); this.track(); return; }
-    if (!this.awake) { if (n > m) this.cap = Math.min(1, this.cap + dt * (m ? .5 : 1) * (.1 + .03 * Math.min(3, n - 1))); else if (!n) this.cap = Math.max(0, this.cap - dt * .05); f.p = this.cap * (A ? -1 : 1); if (this.cap >= 1) { this.awake = 1; f.own = A; for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR + 6) { p.s += 150; p.caps++; } on.take?.(A); } }
-    else { const push = n > 0 && (!m || n > m); if (push) { v = m ? 7 : [0, 9.5, 11.5, 13][Math.min(3, n)]; this.idle = 0; } else if (!n && (this.idle += dt) > 9 && h.s > this.floor + .5) v = -2; if (n) this.idle = 0; const st = v > 0 ? 'go' : v < 0 ? 'back' : m && n ? 'fight' : m ? 'block' : 'idle'; if (st !== this.why) { const w = this.why; this.why = st; on.state?.(st, w); } if (push) for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR) { p.esc = (p.esc || 0) + dt; if (p.esc > 4) { p.esc = 0; p.s += 25; } } if (h.s < this.floor) h.s = this.floor; }
+    f.n0 = f.n1 = 0; for (const u of M.units()) { if (u.dead || Math.abs(u.p.x - f.x) > NEAR || Math.hypot(u.p.x - f.x, u.p.z - f.z) > NEAR || Math.abs(u.p.y - h.gy - 4) > 24 || u.under > .5) continue; u.team ? f.n1++ : f.n0++; if (u.team === A && this.awake && u.hit > 2.5 && u.hp < u.max) u.hp = Math.min(u.max, u.hp + u.max * .022 * dt); }
+    const n = this.n = A ? f.n1 : f.n0, m = this.m = A ? f.n0 : f.n1; f.fight = n > 0 && m > 0; let v = 0; if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) { this.wait = 0; on.open?.(A); } h.step(dt, M.units(), 0); this.track(); return; }
+    if (!this.awake) { if (n && !m) this.cap = Math.min(1, this.cap + dt * (.1 + .03 * Math.min(3, n - 1))); else if (!n) this.cap = Math.max(0, this.cap - dt * .05); f.p = this.cap * (A ? -1 : 1); if (this.cap >= 1) { this.awake = 1; f.own = A; for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR + 6) { p.s += 150; p.caps++; } on.take?.(A); } }
+    else { const push = n > 0 && !m; if (push) { v = [0, 9.5, 11.5, 13][Math.min(3, n)]; this.idle = 0; } else if (!n && (this.idle += dt) > 9 && h.s > this.floor + .5) v = -2; if (n) this.idle = 0; const st = v > 0 ? 'go' : v < 0 ? 'back' : m && n ? 'fight' : m ? 'block' : 'idle'; if (st !== this.why) { const w = this.why; this.why = st; on.state?.(st, w); } if (push) for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR) { p.esc = (p.esc || 0) + dt; if (p.esc > 4) { p.esc = 0; p.s += 25; } } if (h.s < this.floor) h.s = this.floor; }
     h.step(dt, M.units(), v); this.track(); this.rate = v; this.far = Math.max(this.far, h.s); M.score[A] = Math.round(this.far);
-    if (this.awake && h.s >= this.goal - .5) { this.got++; if (this.got >= STOPS.length) { this.full = 1; return this.close(1); } this.T += 120; this.hang = 0; for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR + 6) { p.s += 150; p.caps++; } on.check?.(this.got, LEGS[this.got - 1], LEGS[this.got]); }
+    if (this.awake && h.s >= this.goal - .5) { this.got++; if (this.got >= STOPS.length) { this.full = 1; return this.close(1); } this.T += 100; this.hang = 0; for (const p of M.pilots) if (p.u.team === A && !p.u.dead && p.u.p.distanceTo(h.p) < NEAR + 6) { p.s += 150; p.caps++; } on.check?.(this.got, LEGS[this.got - 1], LEGS[this.got]); }
     // the second side only has to beat the first
     const r0 = this.res[0]; if (this.r === 1 && r0 && !r0.full && this.far > r0.far + .5) return this.close(1);
     this.T -= dt; if (this.T <= 0) { this.T = 0; if (n) { if (!this.hang) on.hang?.(); this.hang = 3; } else if ((this.hang -= dt) <= 0) this.close(0); } else if (this.T < 30 && this.T + dt >= 30) on.low?.(); }

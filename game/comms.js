@@ -82,5 +82,5 @@ export function Comms(X) {
     patched() { const p = match.cmd?.who[0]; match.cmd = null; yes(p ? [p] : [], 'fixdone'); },
     say: (id, pri = 6, max = 12, wait = 0) => put(id, pri, max, wait),
     over(w) { Q = []; match.cmd = null; if (cur) { shush(); end(); } gap = .5; put(w === 0 ? ['c_win1', 'c_win2'] : w < 0 ? 'c_draw' : ['c_loss1', 'c_loss2'], 9, 20); if (w >= 0) put(w ? ['n_win1', 'n_win2'] : 'n_loss1', 8, 26, 1); } };
-  function begin() { if (match.cv) { put('c_cv_att', 9, 20); if (Math.random() < .8) put('n_cv_hi', 4, 40, 7); return; } put(['c_start1', 'c_start2', 'c_start3'], 9, 20); if (Math.random() < .75) put(['n_hi1', 'n_hi2', 'n_hi3'], 4, 40, 7); }
+  function begin() { if (match.cv) { put('c_cv_att', 9, 20); put('c_cv_wait', 6, 16, 6); if (Math.random() < .8) put('n_cv_hi', 4, 40, 7); return; } put(['c_start1', 'c_start2', 'c_start3'], 9, 20); if (Math.random() < .75) put(['n_hi1', 'n_hi2', 'n_hi3'], 4, 40, 7); }
 }
