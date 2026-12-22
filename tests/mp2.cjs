@@ -27,7 +27,7 @@ await D.p.evaluate(()=>FF.NET.leave());await run(10);
 console.log('after friend2 left: host peers',await H.p.evaluate(()=>[FF.NET.peers.size,FF.NET.ents[14].human,FF.NET.ents[14].net??'bot',FF.NET.ents[14].name].join()));
 await H.p.evaluate(()=>{FF.match.score[0]=FF.match.limit-.01});await run(70);
 console.log('titan host/friend',await H.p.evaluate(()=>[FF.match.titan.phase,FF.match.titan.team].join()),await C.p.evaluate(()=>[FF.match.titan.phase,FF.match.titan.team].join()));console.log('match over? host/friend live',await H.p.evaluate(()=>FF.match.live),await C.p.evaluate(()=>[FF.match.live,FF.mode].join()));
-await H.p.evaluate(()=>{FF.hangar();FF.play_()});for(let i=0;i<60;i++){await step(H,3);await step(C,3);await C.p.waitForTimeout(60)}
+await H.p.evaluate(()=>{FF.match.stop();FF.play_()});for(let i=0;i<60;i++){await step(H,3);await step(C,3);await C.p.waitForTimeout(60)}
 console.log('new match: host',await H.p.evaluate(()=>[FF.match.live,FF.match.clock|0,FF.NET.peers.size,FF.NET.on].join()),' friend',await C.p.evaluate(()=>[FF.match.live,FF.match.clock|0,FF.mustering,FF.NET.live,FF.mode].join()));
 await C.p.evaluate(()=>{for(let i=0;i<400&&FF.mustering;i++){document.getElementById('bIn')?.click();FF.step(1/30)}});await run(10);
 const me=await C.p.evaluate(()=>[FF.P.p.x|0,FF.P.p.z|0,FF.P.dead]);const seen=await H.p.evaluate(s=>{const u=FF.NET.ents[s];return [u.p.x|0,u.p.z|0,u.dead,u.net??'-']},await C.p.evaluate(()=>FF.NET.slot));console.log('friend after rematch',me,'host sees',seen);
