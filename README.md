@@ -19,10 +19,12 @@ Each frame can be built as **Heavy build** (the original exposed frame with mix-
 
 - **Conquest:** two bot teams and five flags.
 - **Convoy:** attackers push the hauler and defenders stop it. Before each round there's a 10-second class pick with fixed slots (2 Support, 2 Scout, 1 Heavy, 1 Assault), then a 45-second setup.
+- **Attrition:** each side starts with tickets. Every mech lost costs one, and holding more flags than the other side drains theirs. Teams fight in squads of four and can drop in on a squadmate who is clear of fighting.
 - **Story:** you and Switch start as bare frames.
 - **Maps:**
   - **Karst:** red desert canyon with a river, mesas, a village, ruins, a junkyard and a rail yard.
   - **Harrowgate:** a city on three islands joined by four bridges.
+  - **Greywater:** a river city about 6.2 × 5.3 km, roughly ten times Harrowgate. Seven districts (Old Quarter, Crown, Thornwood, Kalvo, Foundry Row, the Scar, Saltgate), six street bridges, three raised highways and 12 flags. Attrition only, 24 a side in six squads of four. PC only for now.
   - **The Pass:** story only.
 
 Terrain can be deformed: howitzer shells, missiles, breach charges, the gorilla's pounce and the falcon's dive dig craters into the ground grid.
