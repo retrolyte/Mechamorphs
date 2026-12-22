@@ -1,0 +1,5 @@
+const L=require('./lib.cjs');(async()=>{await L('/home/claude/v26',960,540,async(p,u)=>{await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.waitForTimeout(1000);
+await p.evaluate(()=>{FF.hold=1;FF.setGfx(0);while(!FF.match.ready(10));});
+console.log(await p.evaluate(()=>{FF.cineGo(FF.REEL.indexOf('battery'));const C=FF.cine,b=C.s.b;const o=[JSON.stringify(C.s.q),b&&[b.x,b.z,b.nx,b.nz,b.top]+''];while(C.a<9)FF.step(1/30);o.push('how '+C.st.cast_.map(q=>q.u.f1+'/'+q.u.p.y.toFixed(0)+'/'+q.u.how.rl.toFixed(1)).join(),b&&b.hurt+' cells '+b.c.filter(x=>x).length);return o.join(' | ')}));
+console.log(await p.evaluate(()=>{FF.cinePlay(FF.REEL.indexOf('tower'));const C=FF.cine;const b=FF.BUILDINGS.find(b=>b.x===-132.5&&b.z===-125);const o=[];let k=0;while(C.a<9){FF.step(1/30);if(C.a>k){k+=.7;const s=FF.W;o.push(C.a.toFixed(1)+':'+b.c.filter(x=>x).length+' top '+b.top.toFixed(0))}}return o.join(' | ')}));
+})})()

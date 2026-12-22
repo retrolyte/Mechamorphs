@@ -1,0 +1,13 @@
+// the howitzer fires on open ground and leaves craters. args: first and last frame, pitch
+const L=require('./lib2.cjs');(async()=>{await L('/home/claude/v45',1280,720,async(p,u)=>{const er=[];p.on('pageerror',e=>er.push(e.message+' '+(e.stack||'').split('\n')[1]));await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"',{timeout:90000});
+await p.evaluate(async()=>{window.CJ=await import('./city.js')});
+const info=await p.evaluate(()=>{FF.hold=1;FF.S.mode='conquest';FF.setClass('heavy');FF.setForm('how');while(!FF.match.ready(10));FF.hangar();FF.play_();for(let i=0;i<600&&FF.mustering;i++){document.getElementById('bIn')?.click();FF.step(1/30)}for(let i=0;i<160;i++)FF.step(1/30);const P=FF.P,{solid,ground}=CJ;
+const best={x:-452,z:457};window.C0=best;const sx=best.x-75,sz=best.z-20;P.p.set(sx,ground(sx,sz),sz);P.v.set(0,0,0);P.yaw=Math.atan2(best.x-sx,best.z-sz);FF.look.yaw=P.yaw;
+// keep bots away so the shot is clean
+for(const q of FF.match.pilots){q.u.p.set(q.u.p.x+3000,q.u.p.y,q.u.p.z);q.u.dead=1}
+window.HITS=[];const oc=FF.G.crater;FF.G.crater=(x,y,z,s)=>{if(Math.hypot(x-C0.x,z-C0.z)<140)HITS.push([x|0,z|0]);return oc(x,y,z,s)};for(const e of document.querySelectorAll('body *'))e.style.visibility='hidden';{const cs=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height);cs[0].style.visibility='visible';}return 'ok'});
+const FPS=24,N=+process.argv[3]||384,PT=+process.argv[4]||.16;let S=0;for(let i=+(process.argv[2]||0);i<N;i++){const r=await p.evaluate(([i,FPS,PT])=>{const P=FF.P,T=FF.touch,t=i/FPS;
+// replay from the start so any frame range gives the same picture
+if(!window.ST)window.ST=0;while(window.ST<i){const s=window.ST/FPS;if(window.ST===6)FF.tap('fold');FF.look.yaw=Math.atan2(C0.x-P.p.x,C0.z-P.p.z)+[0,-.14,.15,-.05,.08][Math.min(4,HITS.length)];FF.look.pitch=PT-.025*Math.min(3,HITS.length);T.fire=s>3&&s<10&&HITS.length<4?1:0;for(let k=0;k<FF.match.pilots.length;k++){}P.hp=P.max;FF.step(1/FPS);window.ST++}
+const c=FF.cam;if(t>11){const M={x:HITS.reduce((s,h)=>s+h[0],0)/HITS.length,z:HITS.reduce((s,h)=>s+h[1],0)/HITS.length},a=(t-11)*.35-1.2,g=CJ.ground(M.x,M.z)+2.5;c.position.set(M.x+Math.sin(a)*32,g+13,M.z+Math.cos(a)*32);c.lookAt(M.x,g-2,M.z);c.updateMatrixWorld();}FF.draw();return HITS.length},[i,FPS,PT]);await p.screenshot({path:`cv/f${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:84});S=r}
+console.log('hits',S,await p.evaluate(()=>JSON.stringify(HITS)+' C0 '+JSON.stringify(C0)),'errors:',er.slice(0,3).join('|')||'none')},+process.env.PORT||8201)})()

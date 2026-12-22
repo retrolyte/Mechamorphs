@@ -1,0 +1,6 @@
+const L=require('./lib2.cjs');(async()=>{await L('/home/claude/v45',1280,720,async(p,u)=>{const er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');
+await p.evaluate(()=>{FF.hold=1;FF.S.mode='convoy';while(!FF.match.ready(10));FF.setSky('day');FF.hangar();FF.play_();for(let i=0;i<5;i++)FF.step(1/30);document.getElementById('bIn')?.click();for(let i=0;i<60;i++)FF.step(1/30)});
+const shot=async(n,px,py,pz,yaw,pitch,s)=>{await p.evaluate(([px,py,pz,yaw,pitch,s])=>{const C=FF.match.cv;if(s!==null){C.h.s=s;C.h.settle(1);C.h.pose(0)}for(let i=0;i<8;i++){FF.P.p.set(px,py,pz);FF.P.v.set(0,0,0);FF.P.hp=FF.P.max;FF.look.yaw=yaw;FF.look.pitch=pitch;FF.step(1/30)}FF.draw()},[px,py,pz,yaw,pitch,s]);await p.screenshot({path:n,type:'jpeg',quality:80})};
+await shot('h_c0.jpg',-170,40,-700,2.4,-.25,null);await shot('h_c1.jpg',170,40,700,-.7,-.25,null);await shot('h_st.jpg',30,10,-640,-2.8,-.12,null);
+const s=await p.evaluate(()=>{const {road}=window;return 0});await shot('h_br.jpg',330,6,-250,-.9,-.05,820);
+console.log(await p.evaluate(()=>{const C=FF.match.cv;return `hauler on bridge at ${C.h.p.x|0},${C.h.p.z|0} y${C.h.gy.toFixed(1)}`}),'errors:',er.slice(0,3).join('|')||'none')},8160)})()

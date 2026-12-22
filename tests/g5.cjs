@@ -1,0 +1,2 @@
+require('./lib.cjs')('/home/claude/fold',1280,720,async(p,u)=>{await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),300)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');
+console.log(await p.evaluate(()=>{FF.hold=1;FF.deploy(2);for(let i=0;i<220;i++)FF.step(1/60);FF.draw();return JSON.stringify([...document.querySelectorAll('.way')].map(w=>w.hidden?0:w.style.transform))+JSON.stringify(FF.foes.map(f=>[f.p.x-FF.P.p.x|0,f.p.z-FF.P.p.z|0]))}));await p.screenshot({path:'w.png'})},8137)

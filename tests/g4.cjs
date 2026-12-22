@@ -1,0 +1,4 @@
+const L=require('./lib.cjs');const I=p=>p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),300)});(async()=>{await L('/home/claude/fold',1280,720,async(p,u)=>{await I(p);await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');
+await p.evaluate(()=>{FF.hold=1;document.querySelectorAll('#tabs button')[6].click();for(let i=0;i<40;i++)FF.step(1/60);FF.draw()});await p.screenshot({path:'k1.png'});
+await p.evaluate(()=>{FF.deploy(2);for(let i=0;i<170;i++)FF.step(1/60);FF.P.p.set(-22,0,44);FF.look.yaw=0;let k=0;for(let i=0;i<40;i++)FF.step(1/60);FF.draw()});await p.screenshot({path:'k2.png'});},8135);
+await L('/home/claude/fold',390,844,async(p,u)=>{await I(p);await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.evaluate(()=>{FF.hold=1;document.body.classList.add('touch');FF.deploy(1);for(let i=0;i<200;i++)FF.step(1/60);FF.draw()});await p.screenshot({path:'k3.png'})},8136)})()

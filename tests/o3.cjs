@@ -1,0 +1,17 @@
+const L=require('./lib.cjs');const I=p=>p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),400)});const boot=async(p,u)=>{await I(p);await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.evaluate(()=>{FF.hold=1;window.run=(n,f)=>{for(let i=0;i<n&&FF.mode=='fight';i++){f&&f(i);FF.step(1/60)}FF.draw();return 1}})};
+(async()=>{await L('/home/claude/open',1280,720,async(p,u)=>{await boot(p,u);
+// collapse, filmed in steps
+await p.evaluate(()=>{FF.S.beat=FF.RIVALS.map(r=>r.n);FF.deploy();const P=FF.P,b=FF.BUILDINGS.filter(b=>b.ny>8&&Math.abs(b.x)<190&&b.z<-100).sort((a,b)=>a.z-b.z)[0];window.B=b;P.p.set(b.x-12,b.y,b.z-62);FF.look.yaw=.2;FF.look.pitch=-.15;run(30);for(const z of [3,11])for(let i=0;i<10;i++)FF.smash(b.x+2+i*2,b.y+5,b.z+z,5,9);run(85)});await p.screenshot({path:'r1.png'});await p.evaluate(()=>run(60));await p.screenshot({path:'r2.png'});await p.evaluate(()=>run(200));await p.screenshot({path:'r3.png'});
+// aiming down sights at Pigeon
+await p.evaluate(()=>{FF.S.beat=FF.RIVALS.slice(1).map(r=>r.n);FF.deploy();const P=FF.P;P.p.set(0,0,-110);const u=window.u=FF.spawnRival(FF.RIVALS[0]);u.p.set(6,0,-64);FF.look.yaw=0;run(50,()=>{const a=u.mid();FF.look.yaw=Math.atan2(a.x-P.p.x,a.z-P.p.z)-0.0;FF.look.pitch=.0;FF.touch.ads=1;FF.touch.fire=1})});await p.screenshot({path:'r4.png'});
+// sword fight
+console.log(await p.evaluate(()=>{FF.touch.ads=0;FF.touch.fire=0;FF.tap('flip');const P=FF.P;u.brain.think=function(dt){const c=this.c;c.aim.copy(P.mid());for(const k of ['fire','dash','jumpHit','flip','fold','guard','run','jump'])c[k]=0;c.wx=c.wz=0;if(!u.blade)c.flip=1;c.fire=this.f||0;return c};u.p.set(P.p.x+2,P.p.y,P.p.z+9);run(40);let cl=0;const c0=FF.G.clash;FF.G.clash=(...a)=>{cl++;c0(...a)};u.brain.f=1;FF.touch.fire=1;for(let i=0;i<150&&!cl;i++){run(1);}run(3);return 'clash '+cl+' hp '+(u.hp|0)+' mine '+(P.hp|0)}));await p.screenshot({path:'r5.png'});
+console.log(await p.evaluate(()=>{FF.touch.fire=0;u.brain.f=0;run(60);const P=FF.P;let par=0;const p0=FF.G.parry;FF.G.parry=(...a)=>{par++;p0(...a)};for(let k=0;k<6&&!par;k++){u.p.set(P.p.x+Math.sin(P.yaw)*8,P.p.y,P.p.z+Math.cos(P.yaw)*8);u.atk=null;u.cd=0;u.brain.f=1;run(1);u.brain.f=0;FF.look.yaw=Math.atan2(u.p.x-P.p.x,u.p.z-P.p.z);FF.touch.guard=0;run(5);FF.touch.guard=1;run(30);FF.touch.guard=0;run(20)}return 'parry '+par+' stag '+u.stag.toFixed(2)}));
+// kill, get loot
+await p.evaluate(()=>{u.hurt(9999,{by:FF.P,kind:'blade'});run(400)});await p.screenshot({path:'r6.png'});
+await p.evaluate(()=>{document.querySelector('#sheet .card').click();run(5);FF.map()});await p.screenshot({path:'r7.png'});
+// truck through a low building
+console.log(await p.evaluate(()=>{document.querySelector('#sheet .go').click();const P=FF.P,b=FF.BUILDINGS.filter(b=>b.s==3&&b.ny>1)[0];P.p.set(b.x+7,b.y,b.z-50);P.yaw=FF.look.yaw=0;FF.look.pitch=.1;FF.tap('fold');const n=b.c.filter(Boolean).length;run(50,()=>{FF.touch.y=1});let hit=0;for(let i=0;i<140&&!hit;i++){run(1);hit=b.c.filter(Boolean).length<n}run(8);return 'truck speed '+(P.speed|0)+' cells '+n+'>'+b.c.filter(Boolean).length}));await p.screenshot({path:'r8.png'});
+},8143);
+await L('/home/claude/open',390,844,async(p,u)=>{await boot(p,u);await p.evaluate(()=>{document.body.classList.add('touch');FF.deploy();run(60)});await p.screenshot({path:'m3.png'})},8144);
+await L('/home/claude/open',844,390,async(p,u)=>{await boot(p,u);await p.evaluate(()=>{document.body.classList.add('touch');FF.deploy();run(60)});await p.screenshot({path:'m4.png'})},8145)})()

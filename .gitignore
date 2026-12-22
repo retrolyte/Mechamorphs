@@ -1,0 +1,12 @@
+node_modules/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.zip
+android/bin/
+android/gen/
+android/assets/www/
+windows/game/
+*.mp4
+.DS_Store

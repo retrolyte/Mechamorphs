@@ -1,0 +1,3 @@
+const L=require('./lib2.cjs');(async()=>{await L('/home/claude/v45',640,360,async(p,u)=>{await p.addInitScript(()=>{localStorage.setItem('foldframe.map','harrow');window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"',{timeout:90000});
+const r=await p.evaluate(async()=>{const C=await import('./city.js');const G=[];for(let z=-950;z<950;z+=5){const row=[];for(let x=-1100;x<1100;x+=5)row.push(C.ground(x+2.5,z+2.5)<C.SEA?0:1);G.push(row.join(''))}
+return {land:G,b:C.BUILDINGS.filter(b=>!b.dead).map(b=>[b.x,b.z,b.nx,b.nz,b.bridge?1:0,Math.round(b.top),b.field?1:0]),sea:C.SEA}});require('fs').writeFileSync('hdata.json',JSON.stringify(r));console.log(r.b.length,r.land.length)})})()

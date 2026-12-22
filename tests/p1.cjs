@@ -1,0 +1,2 @@
+const L=require('./lib.cjs'),fs=require('fs');for(const f of fs.readdirSync('/home/claude/v7'))if(f!='index.html')fs.copyFileSync('/home/claude/v7/'+f,'/home/claude/sheet/'+f);
+L('/home/claude/sheet',1600,1000,async(p,u)=>{await p.goto(u);await p.waitForFunction('window.ready',null,{timeout:60000});const [c,a,b,o]=[eval('('+process.argv[2]+')'),+process.argv[3],+process.argv[4],process.argv[5]];await p.evaluate(([c,a,b])=>sheet(c,a,b),[c,a,b]);await p.screenshot({path:o})},8200+Math.random()*500|0)

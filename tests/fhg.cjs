@@ -1,0 +1,3 @@
+const L=require('./lib2.cjs');(async()=>{await L('/home/claude/v45',1280,720,async(p,u)=>{const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.waitForTimeout(1500);
+await p.evaluate(()=>{FF.setClass('assault');FF.setForm('falcon')});await p.waitForTimeout(1500);await p.screenshot({path:'fh_hangar.jpg',type:'jpeg',quality:85});
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>/Fold into/.test(b.textContent))?.click()});await p.waitForTimeout(7000);console.log(await p.evaluate(()=>[FF.me.t,FF.me.kind,FF.me.form,FF.P.on,FF.me.fal?.air].join()));await p.screenshot({path:'fh_hangar2.jpg',type:'jpeg',quality:85});console.log('errors:',er.join('|')||'none')},8160)})()

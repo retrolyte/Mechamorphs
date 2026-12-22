@@ -1,1 +1,73 @@
 # Mechamorphs
+
+A 3D transforming-mech war game. Every mech is built in code with three.js (0.160, WebGL2): no model files. It ships as a Windows program (Electron) and an Android app, and plays with an Xbox controller, mouse and keyboard, or touch.
+
+**Current version: 1.28.2**
+
+## Classes and frames
+
+| Class | Frames |
+|---|---|
+| Assault | Wolf, Falcon |
+| Heavy | Gorilla, Howitzer |
+| Support | Truck, Railgun |
+| Scout | Helicopter, Scorpion |
+
+Each frame can be built as **Heavy build** (the original exposed frame with mix-and-match parts) or **Slender build**.
+
+## Modes and maps
+
+- **Conquest:** two bot teams and five flags.
+- **Convoy:** attackers push the hauler and defenders stop it. Before each round there's a 10-second class pick with fixed slots (2 Support, 2 Scout, 1 Heavy, 1 Assault), then a 45-second setup.
+- **Story:** you and Switch start as bare frames.
+- **Maps:**
+  - **Karst:** red desert canyon with a river, mesas, a village, ruins, a junkyard and a rail yard.
+  - **Harrowgate:** a city on three islands joined by four bridges.
+  - **The Pass:** story only.
+
+Terrain can be deformed: howitzer shells, missiles, breach charges, the gorilla's pounce and the falcon's dive dig craters into the ground grid.
+
+## Repository layout
+
+```
+game/           the game itself: plain ES modules, index.html, textures (.webp)
+windows/        Electron shell (main.js, preload.js, package.json, icon) and pack.sh
+android/        Android wrapper (manifest, Java WebView activity, resources) and build.sh
+tests/          headless test and film scripts (Playwright), benchmarks
+tools/voice/    voice processing: nexus/ mixes the Nexus voices, lines/ cuts and packs voice lines
+docs/media/     screenshots and design sheets
+```
+
+## History
+
+Every saved build of the game is a commit, oldest first ("Game snapshot 3" to "Game snapshot 45"), dated when it was made. To see the game as it was at any point, check out that commit and open `game/`.
+
+## Running it
+
+The game needs to be served over HTTP (ES modules don't load from `file://`):
+
+```
+cd game
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Online it loads three.js and the Exo 2 font from CDNs. The Windows and Android builds bundle both.
+
+## Building
+
+The build scripts were written for the machine they were developed on, so the paths at the top of each one need changing for yours.
+
+**Windows:** `windows/pack.sh GAME_DIR VERSION`. It copies the game into the Electron app, swaps the CDN links for bundled files, adds Quit and full-screen settings, and zips it. It needs an Electron runtime and `three` from npm.
+
+**Android:** `android/build.sh`. It needs the Android SDK (platform 23), aapt, javac, dalvik-exchange, zipalign and apksigner. The signing key isn't in the repo. Set `FF_STOREPASS` to your keystore password, and keep `key.jks` next to the script. If there's no key, the script makes a new one, but an APK signed with a different key can't update an install signed with the old one.
+
+## Tests
+
+`tests/` holds the Playwright scripts used during development. They also have hard-coded paths. Run `npm install` there first. Useful ones:
+
+- `ai.cjs`, `fai.cjs`: bot-only matches with stats
+- `cv45.cjs`: a full Convoy match
+- `stp45.cjs`: the story
+- `fpl.cjs`: playing the falcon
+- `bench.cjs`: crater cost per frame

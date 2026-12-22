@@ -1,0 +1,6 @@
+require('./lib.cjs')('/home/claude/sheet',1500,900,async(p,u)=>{await p.goto(u);await p.waitForFunction('window.ready');
+await p.evaluate(()=>{const A={armR:[-.5,0,-.1],foreR:[-1.07,0,0],armL:[.1,0,.2],foreL:[-.5,0,0],legR:[-.05,0,-.12],legL:[-.05,0,.12],torso:[-.05,.2,0]};
+const f={weapons:['edge','hammer'],core:'redline'};sheet([{anim:A,dist:20},{anim:A,yaw:205,dist:20},{anim:A,yaw:75,dist:20},{set:{t:1},ty:2,yaw:40,dist:20},{set:{t:1},ty:2,yaw:215,dist:20,up:6},{set:{t:1},ty:2,yaw:90,up:1,dist:20}],3,2)});await p.screenshot({path:'a.png'});
+await p.evaluate(()=>{const G={armR:[-.35,0,-.2],foreR:[-1.2,0,0],armL:[.1,0,.25],foreL:[-.4,0,0],legR:[0,0,-.14],legL:[0,0,.14]};
+const g=[{head:'cyclops',shoulders:'bulwark',arms:'piston',legs:'mammoth',pack:'cannon',core:'citadel',weapons:['hammer','edge']},{head:'ronin',shoulders:'thorn',arms:'mantis',legs:'gazelle',pack:'wings',core:'redline',weapons:['edge','bore']},{head:'hound',shoulders:'hive',arms:'aegis',legs:'skyhook',pack:'furnace',core:'halo',weapons:['splitter','edge']}];
+sheet([...g.map((x,i)=>({gear:x,paint:i+1,anim:G,dist:20})),...g.map((x,i)=>({gear:x,paint:i+1,set:{t:1},ty:2,dist:20}))],3,2)});await p.screenshot({path:'b.png'})},8150);

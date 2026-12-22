@@ -1,0 +1,6 @@
+const L=require('./lib.cjs');(async()=>{await L('/home/claude/v29',915,412,async(p,u)=>{await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u+'?lite');await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.mouse.click(5,5);await p.waitForTimeout(800);
+const ev=(f,a)=>p.evaluate(f,a);
+console.log(await ev(async()=>{FF.hold=1;while(!FF.match.ready(5));await FF.comms.load();FF.setClass('assault');FF.play_();for(let i=0;i<40;i++)FF.step(1/30);document.getElementById('bIn').click();const c=FF.comms,P=FF.P,M=FF.match,o=[];window.run=n=>{for(let i=0;i<n;i++){P.fresh=1e9;P.hp=Math.max(P.hp,P.max*.3);FF.step(1/30)}};run(60);
+const s=M.pilots.find(q=>q.u.team===0&&q.u.cls==='support');P.p.set(90,1,-420);s.u.p.set(80,1,-640);P.hp=P.max*.5;s.u.gadT_=0;run(2);c.SAY.fix();for(let t=0;t<200;t++){run(1);if(t%8==0)o.push([t,Math.hypot(s.u.p.x-P.p.x,s.u.p.z-P.p.z)|0,s.u.shape||'mech',(P.hp/P.max).toFixed(2),M.cmd&&M.cmd.k].join(' '));if(!M.cmd)break}return o.join(' | ')}));
+console.log(await ev(()=>{const M=FF.match;M.score=[297,200];let n=0;const l=[];let w='';while(n<1500){run(1);n++;const c=FF.comms.cur&&FF.comms.cur.id;if(c&&c!==w){w=c;l.push((n/30|0)+' '+c)}}return FF.mode+' live '+M.live+' '+l.join(', ')}));
+})})()

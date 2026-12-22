@@ -1,0 +1,6 @@
+const L=require('./lib.cjs');(async()=>{await L('/home/claude/v23',1280,720,async(p,u)=>{await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.waitForTimeout(2500);await p.screenshot({path:'pl0.png'});
+const go=async(c,f,n)=>{await p.evaluate(([c,f])=>{FF.hold=1;FF.S.all=1;FF.setSky(c==='scout'?'dusk' in {}?'dusk':'day':'day');FF.S.cl[c].pick=f;while(!FF.match.ready(1));FF.setClass(c);if(FF.mode!=='fight')FF.play_();for(let i=0;i<5;i++)FF.step(1/30)},[c,f]);await p.waitForTimeout(300);await p.screenshot({path:`pl${n}.png`});await p.evaluate(()=>{document.getElementById('bIn').click();for(let i=0;i<260;i++)FF.step(1/30);FF.draw()});await p.waitForTimeout(200);await p.screenshot({path:`pl${n+1}.png`})};
+await go('scout','heli',1);
+console.log(await p.evaluate(()=>{const P=FF.P;const t0=performance.now();for(let i=0;i<150;i++){FF.input?.();FF.step(1/30)}return P.shape+' '+P.p.toArray().map(v=>v.toFixed(0))+' alive '+!P.dead+' ms/step '+((performance.now()-t0)/150).toFixed(1)}));
+await p.evaluate(()=>{const P=FF.P;P.dead=0;P.p.set(50,75,-260);P.v.set(0,0,20);if(!P.m.form){P.m.kind='heli';P.m.form=1;P.m.t=1}for(let i=0;i<12;i++){P.p.y=75;FF.step(1/30)}FF.draw()});await p.screenshot({path:'pl3.png'});
+})})()

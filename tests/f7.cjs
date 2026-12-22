@@ -1,0 +1,5 @@
+const L=require('./lib.cjs');(async()=>{await L('/home/claude/v7',1600,900,async(p,u)=>{await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});const t=Date.now();await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');console.log('boot',Date.now()-t);await p.waitForTimeout(1000);
+await p.evaluate(()=>{FF.hold=1;FF.setGfx(2);FF.S.all=1;for(const [t,c] of [[0,4],[3,5],[5,5],[6,6],[8,3]]){document.querySelectorAll('#tabs button')[t].click();document.querySelectorAll('#cards .card')[c].click()}for(let i=0;i<60;i++)FF.step(.03);FF.draw()});await p.screenshot({path:'f1.png'});
+await p.evaluate(()=>{FF.deploy();for(let i=0;i<250;i++)FF.step(1/60);FF.P.p.set(0,0,-140);FF.look.yaw=.15;FF.look.pitch=-.02;const r=FF.spawnRival(FF.RIVALS[2],FF.P.p.clone().add({x:6,y:0,z:26}))||FF.rivals.at(-1);for(let i=0;i<40;i++){FF.I.fire=1;FF.step(1/60)}FF.draw()});await p.screenshot({path:'f2.png'});
+console.log(await p.evaluate(()=>JSON.stringify(FF.info())));
+},8200+Math.random()*700|0)})()

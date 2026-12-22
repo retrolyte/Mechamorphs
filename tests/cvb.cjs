@@ -1,0 +1,7 @@
+const L=require('./lib.cjs');(async()=>{await L('/home/claude/v24',1280,720,async(p,u)=>{await p.addInitScript(()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900)});await p.goto(u);await p.waitForFunction('window.FF&&FF.mode=="hangar"');await p.waitForTimeout(1200);
+const E=(f,a)=>p.evaluate(f,a),S=async n=>{await p.screenshot({path:n+'.png'})};
+await E(async()=>{const m=await import('./city.js');window.M=m;FF.hold=1;FF.setSky('day');FF.setGfx(1);FF.S.all=1;while(!FF.match.ready(1));FF.setClass('assault');FF.play_();for(let i=0;i<5;i++)FF.step(1/30);document.getElementById('bIn').click();window.T=FF.titan;window.P=FF.P;window.run=(s,f)=>{for(let i=0;i<s*30;i++){P.hp=P.max;P.dead=0;P.fresh=1e9;f?.(i);FF.step(1/30)}};window.look=(v)=>{const [x,y,z,a,b,c,f]=v,q=FF.cam,s=T.side;M.stepCity(.03,{x:T.p.x,y:0,z:T.p.z});q.clearViewOffset();q.fov=f||55;q.position.set(T.p.x+x*s,y-5,T.p.z+z);q.lookAt(T.p.x+a*s,b-5,T.p.z+c);q.updateProjectionMatrix();q.updateMatrixWorld();document.getElementById('hud').style.visibility='hidden';FF.draw()};run(1);T.launch(0);run(4);look([90,22,230,0,10,20,55])});await S('bb0');
+await E(()=>{while(T.phase==='in')run(.5);run(9);look([95,14,210,0,16,30,50])});await S('bb1');
+await E(()=>{while(T.phase!=='hold')run(.5);FF.deploy({ship:1});run(4);const q=T.guns[0];P.p.copy(q.p).add({x:0,y:0,z:-8});FF.look.yaw=.35;FF.look.pitch=.06;run(.4);FF.tap('reload');run(1);document.getElementById('hud').style.visibility='';FF.draw()});await S('bb2');
+await E(()=>{look([-16,24,-42,-14,28,40,62])});await S('bb3');
+})})()
