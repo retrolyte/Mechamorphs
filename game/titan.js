@@ -132,3 +132,4 @@ export class Titan {
       this.rise = t < 7 ? 8.6 * sm(t / 2) : damp(this.rise, 2.4, 1.2, dt); this.head.rotation.x = t < 7 ? damp(this.head.rotation.x, -.34, 1.6, dt) : damp(this.head.rotation.x, .5, 1.5, dt); this.head.rotation.y += wrap(Math.sin(t * .7) * .7 - this.head.rotation.y) * (1 - Math.exp(-1.4 * dt)); this.eye = t < 7.4 ? 1.5 + Math.sin(t * 24) * .5 : Math.max(0, this.eye - dt * 1.1); const k = sm((t - 4.5) / 9); this.y = -5.2 * k; this.tilt = .012 * Math.sin(Math.min(t, 8.4) * .75) * (1 - k); this.list = .016 * k; L.g.rotation.z = -.0 * k; L.g.rotation.y = .1 * k; R.g.rotation.y = -.06 * k; if (t > 14) { this.phase = 'wreck'; BOX.forEach(b => b.off = 0); } }
   }
 }
+export { BOX };

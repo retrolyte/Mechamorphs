@@ -2,7 +2,7 @@
 import { PARTS, WEAPONS, STARTER, PAINT, PRESTIGE, PLAIN, SLOTS, KIND, FINISH, PATTERN } from './parts.js';
 export const TOP = 30, WTOP = 10, PMAX = 10, KINDS = ['assault', 'heavy', 'support', 'scout'];
 export const ABOUT = {
-  assault: { n: 'Assault', d: 'Quick and up close. Folds into a wolf that outruns everything on the ground, pounces, and kicks off walls onto the rooftops.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
+  assault: { n: 'Assault', d: 'Quick and up close. Pick its form: a wolf that outruns everything on the ground and kicks off walls onto the rooftops, or a falcon that takes to the air, dives talons-first, and locks its wings into a jet at speed.', g: 'Breach charge', gd: 'Throws a charge that blows holes in walls and frames.', cd: 14 },
   heavy: { n: 'Heavy', d: 'The toughest frame. Pick its form: a gorilla that throws mechs around and climbs walls, or a howitzer that can hit anything on the map.', g: 'Mortar barrage', gd: 'Six shells come down where you aim.', cd: 22 },
   support: { n: 'Support', d: 'Keeps the team alive. Repairs everyone nearby, and folds into an armored truck, or plants itself and becomes a railgun.', g: 'Repair pulse', gd: 'Repairs you and every teammate close by, all at once.', cd: 18 },
   scout: { n: 'Scout', d: 'Light and hard to pin down. Pick its form: a helicopter that drops bombs, or a scorpion that tunnels under the ground and bursts up beneath people. Both show your team where the enemy is.', g: 'Spotting flare', gd: 'Shows every enemy around you to your whole team.', cd: 20 } };

@@ -48,8 +48,8 @@ export const SCENES = [
     tick(a, d, X) { X.titan.hitT = 1; }, cam(a, r, X) { const S = X.titan, k = path(a, [[0, 17, 17.2, 99, -4, 23, 56, 50], [10, 13.6, 17, 92.5, -4, 24, 56, 50]]), p = S.world(k[0], k[1], k[2], new V()), l = S.world(k[3], k[4], k[5], new V()); return [p.x, p.y, p.z, l.x, l.y, l.z, k[6]]; } },
 ];
 const LN = (z0, z1) => line(z0, z1, 20);
-SCENES.push(...glory({ meet: { x: AV, z: -340, yaw: 0, lim: 11, clear: LN(-360, -150), sky: { wolf: 'dusk', ape: 'ash', how: 'day', scorp: 'day', heli: 'day', rail: 'dusk', truck: 'dusk' } }, lineup: { x: AV, z: -430, yaw: 0, lim: 11, gap: 4.1, clear: LN(-450, -380), sky0: 'dusk' }, rollout: { x: AV, z: -640, yaw: 0, lim: 11, clear: LN(-660, -500), sky0: 'ash' }, line: { x: AV, z: -590, yaw: 0, lim: 11, w: 12, D: 105, clear: LN(-640, -470), sky0: 'ash' } }));
-export const REEL = ['city', 'drop', 'lineup', 'm_wolf', 'pack', 'm_ape', 'line', 'charge', 'm_how', 'battery', 'm_rail', 'm_heli', 'tower', 'm_scorp', 'ambush', 'm_truck', 'rollout', 'rise', 'deck', 'last', 'title'];
+SCENES.push(...glory({ meet: { x: AV, z: -340, yaw: 0, lim: 11, clear: LN(-360, -150), sky: { wolf: 'dusk', ape: 'ash', how: 'day', scorp: 'day', heli: 'day', rail: 'dusk', truck: 'dusk', falcon: 'day' } }, lineup: { x: AV, z: -430, yaw: 0, lim: 11, gap: 4.1, clear: LN(-450, -380), sky0: 'dusk' }, rollout: { x: AV, z: -640, yaw: 0, lim: 11, clear: LN(-660, -500), sky0: 'ash' }, line: { x: AV, z: -590, yaw: 0, lim: 11, w: 12, D: 105, clear: LN(-640, -470), sky0: 'ash' } }));
+export const REEL = ['city', 'drop', 'lineup', 'm_wolf', 'm_falcon', 'pack', 'm_ape', 'line', 'charge', 'm_how', 'battery', 'm_rail', 'm_heli', 'tower', 'm_scorp', 'ambush', 'm_truck', 'rollout', 'rise', 'deck', 'last', 'title'];
 let X_ = null;
 
 // what a scene is handed: its cast, the carrier, and a few loud things

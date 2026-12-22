@@ -15,7 +15,7 @@ const mark = (X, F, a, b, yaw, cls = 'heavy', frail = .05, team = 1) => { const 
 // a camera that keeps up with something without jerking
 const follow = (S, k, x, y, z, lx, ly, lz, f) => { const q = S[k] ||= { p: [x, y, z, lx, ly, lz] }, t = q.p; for (const [i, v] of [x, y, z, lx, ly, lz].entries()) t[i] = mix(t[i], v, .12); return [...t, f]; };
 
-export const ROLE = { wolf: ['Wolf', 'Assault', 'assault'], ape: ['Gorilla', 'Heavy', 'heavy'], how: ['Howitzer', 'Heavy', 'heavy'], scorp: ['Scorpion', 'Scout', 'scout'], heli: ['Gunship', 'Scout', 'scout'], rail: ['Railgun', 'Support', 'support'], truck: ['Truck', 'Support', 'support'] };
+export const ROLE = { wolf: ['Wolf', 'Assault', 'assault'], ape: ['Gorilla', 'Heavy', 'heavy'], how: ['Howitzer', 'Heavy', 'heavy'], scorp: ['Scorpion', 'Scout', 'scout'], heli: ['Gunship', 'Scout', 'scout'], rail: ['Railgun', 'Support', 'support'], falcon: ['Falcon', 'Assault', 'assault'], truck: ['Truck', 'Support', 'support'] };
 const IN = 6.2; // seconds of turning round the frame before it shows what it does
 
 // what each one does once it has changed shape. t counts from the moment it starts to fold
@@ -39,6 +39,11 @@ const ABILITY = {
   heli: { T: 7.2, make(S, X, F) { S.l = [[-12, 72], [9, 84], [-2, 98]].map(([a, b]) => mark(X, F, a, b, S.yaw + PI, 'assault', .3)); },
     act(u, c, t, S) { const g = S.y0; if (t > .9) { c.jump = u.p.y < g + 15 ? 1 : 0; c.guard = u.p.y > g + 19 ? 1 : 0; } const e = alive(S.l).sort((p, q) => p.p.distanceTo(u.p) - q.p.distanceTo(u.p))[0]; if (e) e.mid(c.aim); if (t > 2.4) { c.wx = Math.sin(S.yaw) * .62; c.wz = Math.cos(S.yaw) * .62; c.run = 1; } if (t > 2.8 && e) c.fire = 1; }, tick(t, d, S, X) { S.k ??= 0; if (S.k < 3 && t > 3.5 + S.k * .8) finish(X, S.l[S.k++], 7); },
     cam(t, S) { const u = S.u.p, s = Math.sin(S.yaw), c = Math.cos(S.yaw); if (t < 2.6) return follow(S, 'h', u.x + 9 * c + 4 * s, S.y0 + 2.2, u.z - 9 * s + 4 * c, u.x, u.y + 3, u.z, 50); return follow(S, 'h2', u.x - 15 * s + 4 * c, u.y + 6, u.z - 15 * c - 4 * s, u.x + 22 * s, u.y - 6, u.z + 22 * c, 54); } },
+  // up off its feet, a climb with the wings beating, a jet pass, then folded wings and straight down onto a mark
+  falcon: { T: 9.4, make(S, X, F) { S.e = mark(X, F, 0, 150, S.yaw + PI, 'heavy', .2); },
+    act(u, c, t, S) { const e = S.e, g = S.y0, [x, z] = S.F(0, 150); if (e && !e.dead) e.mid(c.aim); c.lock = e && !e.dead ? e : null; if (t < 1.4) return; if (t < 4.2) { c.jump = u.p.y < g + 22 ? 1 : 0; const k = sm(1.6, 3, t) * .55; c.wx = Math.sin(S.yaw) * k; c.wz = Math.cos(S.yaw) * k; return; } if (t < 5.4) { c.run = 1; c.wx = Math.sin(S.yaw); c.wz = Math.cos(S.yaw); c.jump = u.p.y < g + 20 ? 1 : 0; return; } if (!S.dv && t > 6.1) { S.dv = t; c.melee = 1; } },
+    rate: (t, S) => S.dv && t > S.dv + .3 && t < S.dv + 1.3 ? .35 : 1, tick(t, d, S, X) { if (S.dv && !S.hit && (S.e.dead || S.e.hp < S.e.max * .99)) S.hit = t; if (S.hit && t > S.hit + .3) finish(X, S.e, 7); },
+    cam(t, S, F) { const u = S.u.p, s = Math.sin(S.yaw), c = Math.cos(S.yaw); if (t < 4.2) return follow(S, 'f', u.x + 13 * c - 6 * s, Math.max(S.y0 + 2, u.y - 1), u.z - 13 * s - 6 * c, u.x, u.y + 3.5, u.z, 50); if (!S.dv) return follow(S, 'f2', u.x - 4 * c - 26 * s, u.y + 5, u.z + 4 * s - 26 * c, u.x, u.y + 3, u.z, 52); const e = S.e.p, [x, z] = F(-16, 118); return follow(S, 'f3', x, e.y + 5, z, mix(u.x, e.x, .6), mix(u.y, e.y, .7) + 2, mix(u.z, e.z, .6), 50); } },
   rail: { T: 7.6, make(S, X, F) { S.e = mark(X, F, 0, 170, S.yaw + PI, 'heavy', .2); S.e2 = mark(X, F, 12, 176, S.yaw + PI, 'assault', .2); },
     act(u, c, t, S) { (S.e.dead && !S.e2.dead ? S.e2 : S.e).mid(c.aim); c.ads = 0; c.fire = t > 2.6 && t < 4.3 ? 1 : 0; },
     rate: t => t > 4.25 && t < 4.9 ? .35 : 1, tick(t, d, S, X) { if (t > 4.35) finish(X, S.e, 7); if (t > 5.3) finish(X, S.e2, 6); },
