@@ -71,3 +71,14 @@ The build scripts were written for the machine they were developed on, so the pa
 - `stp45.cjs`: the story
 - `fpl.cjs`: playing the falcon
 - `bench.cjs`: crater cost per frame
+
+## Online play (Conquest)
+
+`server/` is a small Node relay with room codes. It also serves the web version of the game from `game/`.
+The host's game runs the match; friends take bots' places and drive their own mechs.
+
+Deploy on Render: New → Blueprint → pick this repo. `render.yaml` sets up a free web service.
+The games look for `https://mechamorphs.onrender.com` by default. If Render gives the service a different address, put it in Online → Server in the game.
+A free service sleeps after about 15 minutes without players; the game wakes it up, which takes up to a minute.
+
+Local test: `cd server && npm install && GAME_DIR=../game PORT=8301 node index.js`, then `node tests/mp.cjs 40` from the tests folder.

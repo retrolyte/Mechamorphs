@@ -1,4 +1,5 @@
 // The open world: hills, roads, four districts, and a city made of blocks that break, fall and can be climbed
+import { NET } from './net.js';
 import * as T from 'three';
 import { U, SKYFN } from './post.js';
 import { build, loft, box, cyl, lathe, toon, slimList } from './parts.js';
@@ -191,11 +192,12 @@ function kill(b, i, j, k) { const n = idx(b, i, j, k); if (!b.c[n]) return false
 export function healCity() { for (const l of slabs) if (!l.gone) { l.gone = 1; scene.remove(l.g); } slabs.length = 0; dirty.clear(); for (const b of BUILDINGS) { const s = b.sv; b.tip = null; if (!s) continue; b.sv = null; b.c.set(s.c); b.top = s.top; b.hurt = s.hurt; b.dead = 0; for (let j = 0; j < b.ny; j++) for (let k = 0; k < b.nz; k++) for (let i = 0; i < b.nx; i++) { const n = idx(b, i, j, k), q = b.at[n]; if (q >= 0 && q < b.ch.m.count) b.ch.m.setMatrixAt(q, !b.c[n] || buried(b, i, j, k) ? NONE : place(b, i, j, k)); } b.ch.m.instanceMatrix.needsUpdate = true; for (const [n, pr, keep] of s.pr) { b.props.set(n, pr); pr.forEach(([m, q], i) => { m.setMatrixAt(q, keep[i]); m.instanceMatrix.needsUpdate = true; }); } } if (rbM) { for (let i = 0; i < RB; i++) rbM.setMatrixAt(i, NONE); rbM.instanceMatrix.needsUpdate = true; } unlift(); eyeW = null; for (const d of deb) d.t = 0; if (dbM) { for (let i = 0; i < DB; i++) dbM.setMatrixAt(i, NONE); dbM.instanceMatrix.needsUpdate = true; } }
 // Hurts every block within reach. pow 1 chips, 6 or more goes straight through. Returns how many broke
 export function smash(x, y, z, r, pow, vx = 0, vz = 0) {
+  if (NET.on && !NET.world('m', [x, y, z, r, pow, vx, vz])) return 0;
   let n = 0; const seen = new Set(); for (let a = Math.floor((x - r) / HC); a <= Math.floor((x + r) / HC); a++) for (let c = Math.floor((z - r) / HC); c <= Math.floor((z + r) / HC); c++) for (const b of hash.get(hk(a, c)) || []) { if (b.dead || seen.has(b)) continue; seen.add(b); if (x < b.x - r || x > b.x + b.nx * C + r || z < b.z - r || z > b.z + b.nz * C + r || y > b.top + r) continue;
     for (let j = Math.max(0, Math.floor((y - r - b.y) / F)); j <= Math.min(b.ny - 1, Math.floor((y + r - b.y) / F)); j++) for (let i = Math.max(0, Math.floor((x - r - b.x) / C)); i <= Math.min(b.nx - 1, Math.floor((x + r - b.x) / C)); i++) for (let k = Math.max(0, Math.floor((z - r - b.z) / C)); k <= Math.min(b.nz - 1, Math.floor((z + r - b.z) / C)); k++) { const q = idx(b, i, j, k); if (!b.c[q]) continue; const cx = b.x + i * C, cy = b.y + j * F, cz = b.z + k * C, dx = Math.max(cx - x, 0, x - cx - C), dy = Math.max(cy - y, 0, y - cy - F), dz = Math.max(cz - z, 0, z - cz - C), d = Math.hypot(dx, dy, dz); if (d > r) continue; const h = Math.max(1, Math.round(pow * (1 - d / r * .6))); if (b.c[q] <= h) { kill(b, i, j, k); n++; if (n < 12) debris(cx + 2.5, cy + 2, cz + 2.5, 4, 1.5, b.col, vx, vz); } else b.c[q] -= h; } }
   for (const t of TANKS) if (!t.gone && Math.hypot(t.x - x, t.z - z) < r + t.r && y < t.y + t.h + r) hitTank(t, pow * 45); return n;
 }
-export function hitTank(t, d) { if (t.gone) return; t.hp -= d; if (t.hp <= 0) { t.gone = 1; scene.remove(t.g); hooks.tank?.(t); } }
+export function hitTank(t, d) { if (t.gone) return; if (NET.on && !NET.world('t', [TANKS.indexOf(t), d])) return; t.hp -= d; if (t.hp <= 0) { t.gone = 1; scene.remove(t.g); hooks.tank?.(t); } }
 // After damage: anything no longer joined to the ground comes down, and so does everything above a gutted floor
 function settle(b) {
   const ok = new Uint8Array(b.c.length), st = []; for (let k = 0; k < b.nz; k++) for (let i = 0; i < b.nx; i++) if (has(b, i, 0, k)) { ok[idx(b, i, 0, k)] = 1; st.push([i, 0, k]); } while (st.length) { const [i, j, k] = st.pop(); for (const [a, c, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (has(b, i + a, j + c, k + d)) { const q = idx(b, i + a, j + c, k + d); if (!ok[q]) { ok[q] = 1; st.push([i + a, j + c, k + d]); } } }

@@ -1,0 +1,10 @@
+{
+  "name": "mechamorphs-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Room-code relay for Mechamorphs online matches, and the web version of the game",
+  "main": "index.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

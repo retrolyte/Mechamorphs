@@ -1,6 +1,7 @@
 // The carrier. It comes in at half time for whichever team is behind: a warship nearly a quarter of a kilometre long that is quite plainly
 // somebody lying down. The arms are the sides of the bow, the legs are the stern, and the tower has a face.
 // It carries its team into the fight, guards itself with four deck guns anybody on its side can man, and goes down when all eight parts are broken
+import { NET } from './net.js';
 import * as T from 'three';
 import { loft, box, cyl, lathe, hose, ball, build, toon } from './parts.js';
 import { HULL, SEA, SHIPS, floor, ground, sight } from './city.js';
@@ -21,7 +22,7 @@ export class Part {
   constructor(ship, n, k, hp, r) { Object.assign(this, { ship, name: n, k, r, max: hp, hp, dead: 0, team: 0, cls: 'carrier', small: 1, boss: 1, p: new V(), c: new V(), m: new V(), v: new V(), sh: 0, shMax: 0, stag: 0, under: 0, stalk: 0, hit: 9, yaw: 0, gear: {}, lv: {} }); }
   mid(v = new V()) { return v.copy(this.m); }
   probe(a, b, pad = .3) { if (this.dead) return null; t2.copy(b).sub(a); const A = t2.lengthSq() || 1, q = t3.copy(a).sub(this.c), R = this.r + pad, B = q.dot(t2), C = q.lengthSq() - R * R; if (C <= 0) return { n: 'body', t: 0, x: a.x, y: a.y, z: a.z }; const D = B * B - A * C; if (D < 0) return null; const t = (-B - Math.sqrt(D)) / A; return t < 0 || t > 1 ? null : { n: 'body', t, x: a.x + t2.x * t, y: a.y + t2.y * t, z: a.z + t2.z * t }; }
-  hurt(d, o = {}) { if (this.dead || !this.ship.open) return 0; if (o.kind === 'blast') d *= .8; if (o.by?.bot) d *= 2.4; this.hp -= d; this.hit = 0; this.ship.hitT = 4; if (this.hp <= 0) { this.hp = 0; this.dead = 1; } G.hurt(this, d, o); if (this.dead) this.ship.broke(this, o.by); return d; }
+  hurt(d, o = {}) { if (NET.on) { const r = NET.route(this, d, o); if (r !== undefined) return r; } if (this.dead || !this.ship.open) return 0; if (o.kind === 'blast') d *= .8; if (o.by?.bot) d *= 2.4; this.hp -= d; this.hit = 0; this.ship.hitT = 4; if (this.hp <= 0) { this.hp = 0; this.dead = 1; } G.hurt(this, d, o); if (this.dead) this.ship.broke(this, o.by); return d; }
 }
 
 export class Titan {

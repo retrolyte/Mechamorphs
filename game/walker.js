@@ -2,6 +2,7 @@
 // Six legs, a shell of plates, a low head, and a tail.
 // Every knee is behind armour: knock the plate off, then the knee goes, and the leg with it. Take all three legs off one side and it comes down.
 // The front feet are fists, and there is a face in there somewhere
+import { NET } from './net.js';
 import * as T from 'three';
 import { loft, box, cyl, lathe, hose, ball, build } from './parts.js';
 import { HULL, HULLS, ground, floor, smash, trample, sight } from './city.js';
@@ -25,7 +26,7 @@ const detour = (a, b, n = 0) => { let w = null, wt = 2; const ux = b[0] - a[0], 
 // the way it goes when there is nobody to fight over anything
 const LOOP = [[225, -330], [205, -190], [148, -60], [134, 60], [150, 190], [165, 290], [300, 326], [420, 326], [458, 150], [452, 20], [430, -110], [396, -290], [300, -345]], DEN = [[228, -632, [[214, -480]], 0], [236, 632, [[226, 440]], 5]];
 class Knee extends Part {
-  hurt(d, o = {}) { if (!(this.sh > 0)) return super.hurt(d, o); if (this.dead || !this.ship.open) return 0; if (o.kind === 'blast') d *= .8; if (o.by?.bot) d *= 2.4; this.sh = Math.max(0, this.sh - d); this.hit = 0; this.ship.hitT = 4; G.hurt(this, d, o); if (!this.sh) this.ship.bare(this, o.by); return d; }
+  hurt(d, o = {}) { if (NET.on) { const r = NET.route(this, d, o); if (r !== undefined) return r; } if (!(this.sh > 0)) return super.hurt(d, o); if (this.dead || !this.ship.open) return 0; if (o.kind === 'blast') d *= .8; if (o.by?.bot) d *= 2.4; this.sh = Math.max(0, this.sh - d); this.hit = 0; this.ship.hitT = 4; G.hurt(this, d, o); if (!this.sh) this.ship.bare(this, o.by); return d; }
 }
 export class Walker {
   constructor(scene) {

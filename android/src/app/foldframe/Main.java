@@ -71,6 +71,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener {
   WebResourceResponse serve(WebResourceRequest r) {
     String path = r.getUrl().getPath();
     boolean mine = HOST.equals(r.getUrl().getHost());
+    if (!mine && ("/health".equals(path) || "/rooms".equals(path))) return null; // online play: the game server's wake-up check goes out to the network
     if (path == null || path.equals("/")) path = "/index.html";
     if (mine && !path.contains("..")) try {
       InputStream in = getAssets().open("www" + path);
