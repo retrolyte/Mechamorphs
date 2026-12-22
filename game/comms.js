@@ -1,6 +1,6 @@
 // The radio: two commanders who talk over the match, a squad that answers, pings, and the wheel you talk with
 import * as T from 'three';
-import { CITY, floor } from './city.js';
+import { CITY, BIG, floor } from './city.js';
 import { speak, shush, voiceLevel, chirp, utter, still, voxGain } from './audio.js';
 const rnd = l => l[Math.random() * l.length | 0], clamp = T.MathUtils.clamp, V = T.Vector3;
 export const WHEEL = [['follow', 'Follow me'], ['attack', 'Attack'], ['spot', 'Enemy spotted'], ['shell', 'Shell here'], ['thanks', 'Thanks'], ['fix', 'Need repairs'], ['defend', 'Defend'], ['hold', 'Hold here']];
@@ -17,7 +17,7 @@ export function Comms(X) {
     else { for (const w of wires) { const j = lv * 16, p = (a, r) => [Math.cos(a) * r + Math.sin(t * 31 + w.s) * j * .4, Math.sin(a) * r + Math.cos(t * 27 + w.s * 2) * j * .4], a = p(w.a, 74), b = p(w.a + .7, w.r + j), c = p(w.b - .6, w.r * .7 + j), d = p(w.b, 74); g.strokeStyle = w.c; g.lineWidth = w.w; g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); } const e = clamp(.35 + lv * 2, 0, 1); for (const [x, y, r] of [[-13, -6, 4.5], [12, -9, 3.4], [3, 10, 2.6]]) { g.fillStyle = `rgba(255,${80 + 90 * e | 0},40,${e})`; g.beginPath(); g.arc(x + Math.sin(t * 40) * lv * 3, y, r + lv * 4, 0, 7); g.fill(); } if (Math.random() < .12 + lv) { g.strokeStyle = '#ffd9a0'; g.lineWidth = 1.4; g.beginPath(); let x = (Math.random() - .5) * 90, y = (Math.random() - .5) * 90; g.moveTo(x, y); for (let i = 0; i < 5; i++) g.lineTo(x += (Math.random() - .5) * 26, y += (Math.random() - .5) * 26); g.stroke(); } } g.restore(); }
   // ---- who talks, and when ----
   let cur = null, gap = 0, quiet = 0, Q = []; const heard = {}, fresh = l => { l = l.filter(k => C?.[k]); if (!l.length) return null; const m = Math.min(...l.map(k => heard[k] || 0)); return rnd(l.filter(k => (heard[k] || 0) === m)); };
-  const put = (l, pri = 1, max = 5, wait = 0) => { if (!S.talk && !match.story || !C) return; const id = fresh([].concat(l)); if (id) Q.push({ id, pri, max: max + wait, wait }); };
+  const put = (l, pri = 1, max = 5, wait = 0) => { if (!S.talk && !match.story || !C) return; if (BIG && [].concat(l).some(k => /_(take|lost)_/.test(k))) return; const id = fresh([].concat(l)); if (id) Q.push({ id, pri, max: max + wait, wait }); };
   async function go(q) { const l = C[q.id]; heard[q.id] = (heard[q.id] || 0) + 1; const me_ = cur = { who: q.id[0], t: 0, d: l[1] + .25, id: q.id }; nm.textContent = { c: 'Allied Command', s: 'Switch' }[cur.who] || 'Nexus'; tx.textContent = l[0]; box.className = cur.who; box.hidden = false; void box.offsetWidth; box.classList.add('in'); if (S.talk > 1) { const d = await speak(l[2]); if (d && cur === me_) { me_.t = 0; me_.d = d + .15; } } }
   function end() { cur = null; gap = 1; quiet = 0; box.hidden = true; }
   const clear = () => { Q = []; still(); if (cur) { shush(); end(); } for (const m of marks) { m.t = 0; m.e.hidden = true; } match.cmd = null; match.focus = null; close_(); };
@@ -63,7 +63,7 @@ export function Comms(X) {
   function hold(on, sx, sy, dt) { if (!on) { if (held) { const s = sel, o = open; close_(); if (o) { if (s >= 0) { tick(); SAY[WHEEL[s][0]](); } } else ping(); } return; } held += dt; if (held > .24 && !open) { open = 1; W.hidden = false; vx = vy = 0; } if (!open) return; if (Math.hypot(sx, sy) > .45) { vx = sx * 90; vy = sy * 90; } const l = Math.hypot(vx, vy), n = l < 26 ? -1 : Math.round((Math.atan2(vx, -vy) / 6.283 + 1) * 8) % 8; if (l > 90) { vx *= 90 / l; vy *= 90 / l; } if (n !== sel) { sel = n; tick(); [...W.children].forEach((e, i) => e.className = i === n ? 'on' : ''); W.lastChild.textContent = n < 0 ? 'Say' : WHEEL[n][1]; } }
   // ---- what the radio notices on its own ----
   let chk = 0, said = {}; const once = k => !said[k] && (said[k] = 1), has = t => match.flags.filter(f => f.own === t).length, fid = f => `${map}${f.id.toLowerCase()}`;
-  function watch() { if (match.cv || match.story) return; const [a, b] = match.score, L = match.limit, hi = Math.max(a, b);
+  function watch() { if (match.cv || match.story) return; const [a, b] = match.attr ? [match.limit - match.score[1], match.limit - match.score[0]] : match.score, L = match.limit, hi = Math.max(a, b);
     if (hi >= L / 2 && once('half')) { put(b > a ? 'n_lead' : 'n_behind', 3, 26, 12); }
     if (hi >= L * .87 && once('end')) { put(Math.abs(a - b) < L * .05 ? 'c_close' : a > b ? 'c_nearwin' : 'c_nearloss', 6, 14); if (Math.random() < .7) put(b > a ? 'n_nearwin' : 'n_nearloss', 4, 16, 2); }
     if (match.clock > 20 && !has(0) && cool('none', 120)) put('c_none', 4, 8);
