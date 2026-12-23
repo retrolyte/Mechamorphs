@@ -119,6 +119,7 @@ export function hollowKill(b, i, j, k) { const H = b.H; if (!H) return; const { 
 // a falling lump: the pieces of those blocks go with it, drawn the same way. Returns the mesh to hang on the falling group
 export function hollowLump(b, list, cx, cy, cz) { const H = b.H; if (!H) return null; const { idx } = ctx, qs = []; for (const { i, j, k } of list) for (const q of H.byCell.get(idx(b, i, j, k)) || []) if (H.alive[q]) qs.push(q); if (!qs.length) return null;
   const g = new T.BoxGeometry(1, 1, 1), m = new T.InstancedMesh(g, material(), qs.length), K = new Float32Array(qs.length * 4), D = new Float32Array(qs.length * 4); const off = new T.Matrix4().makeTranslation(-cx, -cy, -cz);
+  m.userData.loc = new Float32Array(qs.length * 3); m.userData.out = new Uint8Array(qs.length); qs.forEach((q, n) => { m.userData.loc.set([H.ctr[q * 3] - cx, H.ctr[q * 3 + 1] - cy, H.ctr[q * 3 + 2] - cz], n * 3); });
   qs.forEach((q, n) => { m.setMatrixAt(n, M.copy(off).multiply(H.mat[q])); K.set(H.K.subarray(q * 4, q * 4 + 4), n * 4); D.set(H.D.subarray(q * 4, q * 4 + 4), n * 4); m.setColorAt(n, new T.Color(b.col)); });
   g.setAttribute('aK', new T.InstancedBufferAttribute(K, 4)); g.setAttribute('aD', new T.InstancedBufferAttribute(D, 4)); m.castShadow = true; m.frustumCulled = false; return m; }
 
