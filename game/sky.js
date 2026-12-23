@@ -1,5 +1,6 @@
-// The sky carriers over Greywater: each side gets one partway through Attrition. Two long hulls with a flight deck slung between them,
-// three ducted lift fans out on pylons along each hull, and a gantry across the stern with the bridge on top of it like a head on shoulders.
+// The sky carriers over Greywater: each side gets one partway through Attrition. It is built like a giant lying folded up: two armoured
+// limbs for hulls, running out past the bow into prongs, with the flight deck slung between them; six lift fans in heavy pods on hinge drums
+// at its shoulders and hips; a heavy block on the stern end of each limb; and the bridge on top of a gantry like a head on shoulders.
 // You can come in on your side's deck, man its guns, or step off the edge and drop into the city. Break the fans and it comes down,
 // and what comes down stays down: the wreck lies where it fell, burning, and you can fight across it
 import { NET } from './net.js';
@@ -9,20 +10,20 @@ import { HULLS, SEA, floor, ground, sight, rz } from './city.js';
 import { G, damp, wrap, rand } from './unit.js';
 import { armour, Part } from './titan.js';
 const V = T.Vector3, clamp = T.MathUtils.clamp, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, t1 = new V(), t2 = new V(), t3 = new V();
-const H1 = '#5f6870', H2 = '#4a535a', H3 = '#7b858c', DK = '#343b3f', INK = '#14191d', CHALK = '#b9b5a6', HAZ = '#b98a24', SIDE_ = ['#4fb4ff', '#ff5a4a'];
+const H1 = '#4b5358', H2 = '#3a4146', H3 = '#687177', DK = '#2a3034', INK = '#14191d', CHALK = '#b9b5a6', HAZ = '#b98a24', SIDE_ = ['#4fb4ff', '#ff5a4a'];
 export const ALT = 150, SKY_TICKETS = 40;
 // solid, in the carrier's own space: x across (left positive), z toward the bow, y up from the deck
-const BOXES = [[-32, 32, -96, 96, -3, 0], [32, 48, -108, 104, -16, 0], [-48, -32, -108, 104, -16, 0], [-12, 12, -62, 62, -24, -3], [36, 44, -68, -58, 0, 28], [-44, -36, -68, -58, 0, 28], [-44, 44, -68, -58, 22, 28], [-9, 9, -72, -54, 28, 40]].map(([x0, x1, z0, z1, y0, y1]) => ({ x0, x1, z0, z1, y0, y1 }));
+const BOXES = [[-32, 32, -96, 96, -3, 0], [32, 48, -128, 122, -16, 0], [-48, -32, -128, 122, -16, 0], [-12, 12, -62, 62, -24, -3], [33, 47, -71, -55, 0, 30], [-47, -33, -71, -55, 0, 30], [-44, 44, -68, -58, 21, 29], [-12, 12, -72, -54, 29, 47]].map(([x0, x1, z0, z1, y0, y1]) => ({ x0, x1, z0, z1, y0, y1 }));
 const FANS = [[62, -64], [62, 0], [62, 64], [-62, -64], [-62, 0], [-62, 64]], FN = ['Left aft fan', 'Left middle fan', 'Left fore fan', 'Right aft fan', 'Right middle fan', 'Right fore fan'];
 const GUNS = [[40, 84, 0], [-40, 84, 0], [40, -84, Math.PI], [-40, -84, Math.PI]], GN = ['Left bow gun', 'Right bow gun', 'Left stern gun', 'Right stern gun'];
-const CANNONS = [[49.5, 24, Math.PI / 2], [-49.5, 24, -Math.PI / 2]], CNN = ['Left broadside', 'Right broadside'];
+const CANNONS = [[49.5, 32, Math.PI / 2], [-49.5, 32, -Math.PI / 2]], CNN = ['Left broadside', 'Right broadside'];
 
 export class SkyCarrier {
   constructor(scene, team) {
     this.scene = scene; this.team = team; this.on = {}; this.p = new V(); this.yaw = 0; this.y = ALT; this.sp = 0; this.w = 0; this.phase = ''; this.t = 0; this.open = 0; this.k = 0; this.kz = 0; this.hitT = 0; this.small = 0; this.sky = 1;
     this.g = new T.Group(); this.g.visible = false; scene.add(this.g); this.tm = armour(); this.cm = armour({ color: SIDE_[team] }); this.cm.fin.value = 2; this.glow = new T.MeshBasicMaterial({ color: SIDE_[team] }); this.jet = new T.MeshBasicMaterial({ color: '#000' });
     this.hull = { on: 0, x: 0, y: 0, z: 0, s: 0, c: 1, k: 0, kz: 0, r2: 135 * 135, hull: 1, sky: this, boxes: BOXES.map(b => ({ ...b })) }; HULLS.push(this.hull);
-    this.fans = FANS.map((q, i) => Object.assign(new Part(this, FN[i], 'fan', 5200, 13), { at: q, side: q[0] > 0 ? 0 : 1 }));
+    this.fans = FANS.map((q, i) => Object.assign(new Part(this, FN[i], 'fan', 5200, 18), { at: q, side: q[0] > 0 ? 0 : 1 }));
     this.guns = GUNS.map((q, i) => Object.assign(new Part(this, GN[i], 'gun', 2600, 5), { at: q, rest: q[2], ty: q[2], tp: 0, cd: 2, kick: 0, bar: 1, lookT: 0, aim: new V() }));
     this.cannons = CANNONS.map((q, i) => Object.assign(new Part(this, CNN[i], 'cannon', 3600, 6), { at: q, rest: q[2], ty: q[2], tp: 0, cd: 4, kick: 0, bar: 1, lookT: 0, aim: new V() }));
     this.parts = [...this.fans, ...this.guns, ...this.cannons];
@@ -31,30 +32,60 @@ export class SkyCarrier {
   }
   mesh(list, mat, at = this.g) { const g = build(list, {}, mat), m = g.children[0]; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; at.add(m); return m; }
   model() {
-    const a = [], c = [], deckM = (w, d, x, z, k = CHALK) => a.push(box(w, .1, d, k, [x, .06, z], 0, .02));
-    // the flight deck and its underside
+    const a = [], c = [], L = [], deckM = (w, d, x, z, k = CHALK) => a.push(box(w, .1, d, k, [x, .06, z], 0, .02));
+    // a solid run along the carrier's length: slices of [z, width, height, corner, middle height, middle across]
+    const run = (rings, col) => loft(rings.map(([z, w, h, ch, y, x]) => [z, w, h, ch, -y, x]), col, { r: [90, 0, 0] });
+    // ---- the flight deck: runway lines, lifts, and the seams where it would split down the middle and fold away ----
     a.push(box(64, 3, 192, DK, [0, -1.5, 0], 0, .4)); for (let z = -88; z <= 88; z += 16) a.push(box(62, .5, .8, '#2b3134', [0, -.5, z], 0, .05));
-    for (let z = -84; z < 90; z += 12) deckM(.8, 6, 0, z); for (const x of [-14, 14]) deckM(.5, 176, x, -4, HAZ); for (let i = 0; i < 9; i++) deckM(1.2, 3.2, -9.6 + i * 2.4, 92, i % 2 ? HAZ : INK); for (const [x, z] of [[-20, 30], [20, -20], [-20, -36]]) for (const s of [-1, 1]) { deckM(9, .35, x, z + s * 6, HAZ); deckM(.35, 12, x + s * 4.5, z, HAZ); }
-    // the two hulls: long, slab-sided, a wedge at the bow and engine bells at the stern
-    for (const s of [-1, 1]) { const x = s * 40; a.push(loft([[-16, 14, 196, 3, -4, x], [-6, 16.6, 206, 4, -2, x], [0, 16, 210, 3, -2, x]], H1), loft([[-16.1, 12, 150, 2, -4, x], [-17.5, 8, 120, 2, -8, x]], H2));
-      for (let z = -96; z < 98; z += 12) a.push(box(.6, 12, 10.6, s > 0 ? H2 : H3, [x + s * 8.3, -8, z], [0, 0, s * -3], .4)); for (let z = -90; z < 96; z += 8) a.push(box(.3, .6, 3, INK, [x + s * 8.65, -3.2, z], 0, .05));
-      for (const z of [-30, 6, 42]) a.push(box(.4, 3.2, 6, '#1c2226', [x + s * 8.6, -9, z], 0, .1));
-      for (const dz of [-6, 6]) { a.push(lathe([[3.8, 0], [4.6, 1], [4.4, 5], [5, 7], [4.2, 7.2], [3.4, 4], [3.2, .4]], 'F', { p: [x + dz * .9, -8, -104], r: [-90, 0, 0] }, 20)); const j = new T.Mesh(new T.CircleGeometry(3.3, 20), this.jet); j.position.set(x + dz * .9, -8, -110.9); j.rotation.y = Math.PI; this.g.add(j); }
-      // pylons out to the fans, with a duct ring round each rotor
-      for (const [fx, fz] of FANS.filter(f => Math.sign(f[0]) === s)) { a.push(box(14, 3.4, 7, H2, [s * 54, -6, fz], 0, .5), box(14, 1.4, 3, H3, [s * 54, -3.6, fz], 0, .3), lathe([[13.4, -2.6], [13.8, 0], [13.6, 2.6], [12.6, 2.9], [12, 0], [12.4, -2.8]], H1, { p: [fx, -6, fz] }, 36), cyl(1.6, 1.6, 4, 'G', [fx, -6, fz], 0, 12), ...[0, 60, 120].map(r => box(24, .6, .8, H2, [fx, -8.8, fz], [0, r, 0], .1)));
-        c.push(box(.5, .5, 2.4, '#fff', [fx + s * 13.9, -6, fz], 0, .1)); }
-      // the deck guns' rings and a way up onto each hull
-      for (const [gx, gz] of GUNS.filter(q => Math.sign(q[0]) === s)) a.push(cyl(4.4, 5, 1.6, H3, [gx, .8, gz], 0, 18)); a.push(box(14, .4, 16, DK, [x, .2, 0], 0, .1)); }
-    // the keel under the middle: the hangar the drop pods leave from
-    a.push(loft([[-24, 12, 100, 3, 0], [-14, 20, 120, 4, 0], [-3, 22, 124, 4, 0]], H2)); for (let z = -50; z <= 50; z += 20) { a.push(box(14, .4, 8, '#1a1f22', [0, -24.1, z], 0, .1)); c.push(box(15, .25, .5, '#fff', [0, -24.2, z + 4.2], 0, .05), box(15, .25, .5, '#fff', [0, -24.2, z - 4.2], 0, .05)); }
-    // the gantry across the stern: two legs on the hulls, the shoulders across, the bridge on top looking forward
-    for (const s of [-1, 1]) a.push(box(8, 28, 10, H1, [s * 40, 14, -63], 0, 1.2), box(9, 4, 11, H3, [s * 40, 2, -63], 0, .5), box(2, 20, 2, INK, [s * 40, 14, -57.5], 0, .2));
-    a.push(loft([[22, 90, 10, 3, -63], [25.5, 92, 11, 3, -63], [28, 88, 10, 2, -63]], H1), loft([[28, 18, 18, 3, -63], [34, 18, 16, 4, -63], [40, 14, 12, 4, -63.5]], H2), box(22, 3, 4, H3, [0, 30, -53.6], 0, .5), cyl(.4, .4, 14, 'G', [6, 46, -64], 0, 6), box(5, 1.6, .3, 'G', [6, 50, -64], [0, 30, 0], .05));
-    const eye = new T.Mesh(new T.BoxGeometry(14, 1.6, .4), this.glow); eye.position.set(0, 35, -54); this.g.add(eye);
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) c.push(box(1.6, .4, .4, '#fff', [s * (30 + i * 3), 28.3, -57.5], 0, .05));
+    for (let z = -84; z < 90; z += 12) deckM(.8, 6, 0, z); for (const x of [-14, 14]) deckM(.5, 176, x, -4); for (const x of [-15.2, 15.2]) deckM(.25, 176, x, -4, HAZ);
+    for (let i = 0; i < 9; i++) deckM(1.2, 3.2, -9.6 + i * 2.4, 92, i % 2 ? HAZ : INK); for (const [x, z] of [[-24, 30], [24, -20], [-24, -36], [24, 60]]) for (const s of [-1, 1]) { deckM(9, .35, x, z + s * 6, HAZ); deckM(.35, 12, x + s * 4.5, z, HAZ); }
+    for (const [x, z] of [[-24, 72], [24, 22]]) { a.push(box(12, .2, 14, '#22282b', [x, .05, z], 0, .05)); deckM(12.4, .3, x, z + 7.2, HAZ); deckM(12.4, .3, x, z - 7.2, HAZ); }
+    for (const z of [-30, 36]) { a.push(box(64.2, .16, .5, INK, [0, .04, z], 0, .02)); for (const s of [-1, 1]) a.push(cyl(1.4, 1.4, 3, H3, [s * 32.4, -1.5, z], [90, 0, 0], 10)); } a.push(box(.5, .16, 190, INK, [-24, .04, 0], 0, .02), box(.5, .16, 190, INK, [24, .04, 0], 0, .02));
+    for (let z = -92; z <= 92; z += 8) for (const s of [-1, 1]) L.push(box(.5, .3, .9, 'L', [s * 31.6, .15, z], 0, .05));
+    // under the deck: armour plates in rows, and the keel the drop pods leave from, ribbed like a spine
+    for (let z = -84; z <= 84; z += 24) for (const x of [-14, 14]) a.push(box(26, 1.2, 22, (z / 24 + (x > 0)) % 2 ? H2 : H1, [x, -3.4, z], 0, .4));
+    a.push(loft([[-26, 12, 104, 3, 0], [-14, 22, 124, 4, 0], [-3, 24, 130, 4, 0]], H2)); for (let z = -56; z <= 56; z += 8) a.push(box(26, 2, 2.6, H3, [0, -13 + Math.abs(z) * .04, z], 0, .5));
+    for (let z = -50; z <= 50; z += 20) { a.push(box(14, .4, 8, '#1a1f22', [0, -26.1, z], 0, .1)); c.push(box(15, .25, .5, '#fff', [0, -26.2, z + 4.2], 0, .05), box(15, .25, .5, '#fff', [0, -26.2, z - 4.2], 0, .05)); }
+    // a great drum across the stern under the deck: the hips, if it ever stood up
+    a.push(cyl(6, 6, 66, H3, [0, -12, -100], [0, 0, 90], 20), cyl(3.2, 3.2, 67, 'G', [0, -12, -100], [0, 0, 90], 14), box(30, 12, 18, H2, [0, -8, -104], 0, 1.5));
+    for (const s of [-1, 1]) { const x = s * 40;
+      // ---- each hull: a long armoured limb, folded under the deck, running out past the bow into a prong ----
+      a.push(run([[-124, 13, 12, 3, -8, x], [-114, 16, 16, 3.5, -8, x], [100, 16, 16, 3.5, -8, x], [118, 15, 14, 3.5, -7, x], [128, 12, 9, 3, -5, x], [137, 5, 3, 1.4, -3.2, x]], H1));
+      a.push(run([[96, 15.4, 1.2, .5, -.3, x], [124, 11, 1.2, .5, -1.4, x], [132, 6, 1, .4, -2.6, x]], H3)); // the top of the prong, stepping down to the nose
+      a.push(run([[-110, 12, 8, 3, -18, x], [96, 12, 8, 3, -18, x], [120, 8, 6, 2.5, -13, x]], H2)); // the belly under it
+      // overlapping armour slabs down the outside, tilted, with angled plates under them
+      for (let z = -104; z < 112; z += 14) { a.push(box(2, 9.5, 16, (z / 14 | 0) % 2 ? H1 : H3, [x + s * 8.7, -5.6, z], [0, 0, s * -5], .5), box(1.6, 6, 15, H2, [x + s * 7.4, -13.4, z + 2], [0, 0, s * 28], .5)); if ((z / 14 | 0) % 3 === 0) a.push(box(.3, 2.2, 3.4, HAZ, [x + s * 9.9, -4.6, z + 3], [0, 0, s * -5], .1)); }
+      a.push(box(1.6, 1.8, 222, H3, [x + s * 8.6, -.9, -2], 0, .4)); c.push(box(.3, .5, 200, '#fff', [x + s * 9.5, -1.4, -4], 0, .05));
+      // the joints: knees and elbows, drums on the outside of each limb
+      for (const z of [-40, 40, 106]) { a.push(cyl(6, 6, 3.6, H3, [x + s * 10.2, -9, z], [0, 0, 90], 22), cyl(3.6, 3.6, 4.4, 'G', [x + s * 10.4, -9, z], [0, 0, 90], 14), box(3, 14, 3, H2, [x + s * 10.6, -9, z], 0, .5)); }
+      // the nose: running lights and a lit seam where the prong would open into a hand
+      L.push(box(.4, .7, 9, 'L', [x + s * 5.4, -3.4, 128], [0, s * 26, 0], .1), box(.4, .7, 9, 'L', [x - s * 5.4, -3.4, 128], [0, -s * 26, 0], .1)); a.push(box(.6, 7, 22, INK, [x, -6, 120], 0, .1));
+      // ---- the stern: a heavy block on the end of each limb, a foot, with its engine grille ----
+      a.push(box(20, 19, 16, H1, [x, -8.5, -120], 0, 2), box(22, 3, 17, H3, [x, 1.4, -120], 0, .8), box(15, 11, 1.4, INK, [x, -8.5, -128.4], 0, .4));
+      for (let i = 0; i < 3; i++) L.push(box(11.5, .9, .4, 'L', [x, -12 + i * 3.4, -129], 0, .1)); for (const dx of [-9, 9]) a.push(box(2.4, 15, 4, HAZ, [x + dx, -8.5, -126.6], 0, .4));
+      // ---- the lift fans: each in a heavy armoured pod, bolted on with a hinge drum, a shoulder or a hip ----
+      for (const [fx, fz] of FANS.filter(f => Math.sign(f[0]) === s)) {
+        for (let i = 0; i < 8; i++) { const an = (i + .5) * 45, r = an * Math.PI / 180, sn = Math.sin(r), cs = Math.cos(r), out = Math.abs(sn * s - 1) < .2; a.push(box(16, 15, 5.6, i % 2 ? H1 : H2, [fx + sn * 19.6, -6.5, fz + cs * 19.6], [0, an, 0], 1)); a.push(box(11, i % 2 ? 9 : 11, 1.6, i % 2 ? H2 : H3, [fx + sn * 23, -7, fz + cs * 23], [0, an, 0], .5), box(14, 1.6, 6.4, H3, [fx + sn * 19.6, .9, fz + cs * 19.6], [0, an, 0], .4)); if (out || i % 4 === 1) a.push(box(4.4, 4, .4, HAZ, [fx + sn * 24, -5, fz + cs * 24], [0, an, 0], .1)); }
+        a.push(lathe([[17.2, -14], [17.6, -10], [17.4, 1.4], [16.4, 2], [16.2, -10], [16.6, -14]], H3, { p: [fx, 0, fz] }, 48), lathe([[0, -.5], [3.6, -.4], [4.2, 1], [2.8, 2.6], [0, 3]], H1, { p: [fx, -9, fz] }, 18), ...[0, 45, 90, 135].map(r => box(34, 1.2, 1.4, H2, [fx, -12.6, fz], [0, r, 0], .3)));
+        a.push(cyl(4.6, 4.6, 30, H3, [s * 47, -4, fz], [90, 0, 0], 18), cyl(2.6, 2.6, 31, 'G', [s * 47, -4, fz], [90, 0, 0], 12), box(10, 10, 20, H2, [s * 48, -11, fz], 0, 1.4));
+        c.push(box(.5, .6, 3, '#fff', [fx + s * 24.6, -1, fz], 0, .1)); }
+      // the deck guns' rings
+      for (const [gx, gz] of GUNS.filter(q => Math.sign(q[0]) === s)) a.push(cyl(4.6, 5.2, 1.6, H3, [gx, .8, gz], 0, 18));
+      // ---- the shoulders: the gantry's legs, with a slab of armour on top of each ----
+      a.push(loft([[0, 16, 18, 2.5, -63, x], [16, 14, 16, 2.5, -63, x], [26, 13, 15, 2, -63, x]], H1), box(17, 4, 19, H3, [x, 2, -63], 0, .6), box(2, 18, 1.6, INK, [x + s * 3, 13, -54.2], 0, .2), box(2, 18, 1.6, INK, [x - s * 3, 13, -54.2], 0, .2));
+      a.push(loft([[22, 22, 22, 4, -63, x + s * 2], [29, 27, 25, 5, -63, x + s * 3.5], [34, 22, 21, 5, -63.5, x + s * 4], [36, 14, 15, 3, -64, x + s * 3.5]], H3), box(3, 10, 22, H2, [x + s * 16, 27, -63], [0, 0, s * -18], .8), box(.4, 6, 14, HAZ, [x + s * 17.6, 27.5, -63], [0, 0, s * -18], .1));
+      for (const dz of [-6, 6]) L.push(box(.5, .5, 4, 'L', [x + s * 15.4, 31, -63 + dz], 0, .05)); }
+    // ---- the head: the bridge on its collar between the shoulders, a helmet with a lit visor looking down the deck ----
+    a.push(loft([[22, 66, 10, 3, -63], [25.5, 68, 11, 3, -63], [28, 64, 10, 2, -63]], H1), box(22, 3, 4, H3, [0, 30, -57], 0, .5), box(12, 5, 12, H2, [0, 30, -63], 0, 1));
+    a.push(loft([[29, 18, 16, 3, -63], [34, 24, 18, 4, -62.5], [40, 23, 18, 4, -63], [42, 18, 15, 3, -63.5], [47, 16, 13, 3, -64], [49, 10, 9, 2, -64.5]], H1), box(26, 2.4, 5, H3, [0, 41.2, -55.6], [-26, 0, 0], .6), box(20, 1.6, 3, H3, [0, 47.8, -58.2], [-30, 0, 0], .4));
+    for (const s of [-1, 1]) a.push(box(4.4, 12, 15, H3, [s * 12.8, 37, -63], [0, 0, s * -12], .9), box(.3, 2.4, 7, HAZ, [s * 15.3, 36, -63], [0, 0, s * -12], .1), box(3, 6, 6, H2, [s * 9, 51, -66], 0, .5));
+    a.push(box(1.6, 9, 15, H3, [0, 53, -65], [10, 0, 0], .4), cyl(.5, .5, 18, 'G', [7, 58, -67], 0, 6), cyl(.35, .35, 12, 'G', [-7, 56, -67], 0, 6), box(8, 1.6, .4, 'G', [7, 63, -67], [0, 30, 0], .05), box(5, .4, 2, 'G', [-7, 60, -67], 0, .05), box(3, .4, 3, 'G', [7, 60, -67], 0, .05));
+    const eye = new T.Mesh(new T.BoxGeometry(19, 1.7, .4), this.glow); eye.position.set(0, 37.4, -53.9); this.g.add(eye); L.push(box(13, .7, .3, 'L', [0, 45, -56.6], 0, .05));
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) c.push(box(1.6, .4, .4, '#fff', [s * (26 + i * 3), 28.3, -57.5], 0, .05));
+    this.lights = this.mesh(L, this.glow);
     this.body = this.mesh(a, this.tm); this.trim = this.mesh(c, this.cm);
     // rotors: one spinning group per fan, so a broken one can stop where it is
-    for (const q of this.fans) { const [fx, fz] = q.at, r = new T.Group(); r.position.set(fx, -6, fz); this.g.add(r); this.mesh([cyl(2.2, 2.2, 1.4, H3, [0, .6, 0], 0, 16), ...[0, 1, 2, 3, 4, 5, 6].map(i => box(1.8, .3, 11.2, i % 2 ? H2 : H1, [Math.sin(i * .9) * 6.2, .4, Math.cos(i * .9) * 6.2], [0, i * 51.4, 12], .1))], this.tm, r); q.rotor = r; q.spin = 0; }
+    for (const q of this.fans) { const [fx, fz] = q.at, r = new T.Group(); r.position.set(fx, -3.2, fz); r.scale.set(1.45, 1, 1.45); this.g.add(r); this.mesh([cyl(2.2, 2.2, 1.4, H3, [0, .6, 0], 0, 16), ...[0, 1, 2, 3, 4, 5, 6].map(i => box(1.8, .3, 11.2, i % 2 ? H2 : H1, [Math.sin(i * .9) * 6.2, .4, Math.cos(i * .9) * 6.2], [0, i * 51.4, 12], .1))], this.tm, r); q.rotor = r; q.spin = 0; }
     // guns: a turret that turns and a pair of barrels that lift
     for (const q of [...this.guns, ...this.cannons]) { const [x, z] = q.at, big = q.k === 'cannon', g = new T.Group(); g.position.set(x, big ? -6 : 1.6, z); this.g.add(g); this.mesh(big ? [box(7, 6, 9, H1, [0, 0, 0], 0, 1), box(7.6, 1, 9.6, H3, [0, 3.1, 0], 0, .3)] : [cyl(3.6, 4, 2.6, H1, [0, 1.3, 0], 0, 16), box(5.4, 2.4, 5, H3, [0, 3, -.6], 0, .6)], this.tm, g); const b = new T.Group(); b.position.set(0, big ? 0 : 3, big ? 2.6 : 1.4); g.add(b); this.mesh([-1, 1].map(s => cyl(big ? .7 : .4, big ? .9 : .5, big ? 13 : 8, 'G', [s * (big ? 1.6 : 1), 0, big ? 6.5 : 4], [90, 0, 0], 10)), this.tm, b); q.g = g; q.b = b; }
   }
