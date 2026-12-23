@@ -24,7 +24,7 @@ Each frame can be built as **Heavy build** (the original exposed frame with mix-
 - **Maps:**
   - **Karst:** red desert canyon with a river, mesas, a village, ruins, a junkyard and a rail yard.
   - **Harrowgate:** a city on three islands joined by four bridges.
-  - **Greywater:** a river city about 6.2 × 5.3 km, roughly ten times Harrowgate. Seven districts (Old Quarter, Crown, Thornwood, Kalvo, Foundry Row, the Scar, Saltgate), six street bridges, three raised highways and 12 flags. Attrition only, 24 a side in six squads of four. PC only for now.
+  - **Greywater:** a river city about 6.2 × 5.3 km, roughly ten times Harrowgate. Seven districts (Old Quarter, Crown, Thornwood, Kalvo, Foundry Row, the Scar, Saltgate), six street bridges, three raised highways and 12 flags. Attrition only, 24 a side in six squads of four. PC only for now. About five minutes in, each side gets a sky carrier: a flying deck on two hulls held up by six lift fans. Come in on your side's deck, man its guns, or step off and drop into the city. Break four fans, or three on one side, and it comes down where it is and stays there as a wreck. Losing it costs 40 tickets.
   - **The Pass:** story only.
 
 Terrain can be deformed: howitzer shells, missiles, breach charges, the gorilla's pounce and the falcon's dive dig craters into the ground grid.
