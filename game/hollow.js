@@ -32,9 +32,9 @@ float nn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   vec3 cc=texture2D(tC,(wn.y>.5?vW.xz:wn.x>.5?vW.zy:vW.xy)/6.).rgb,tint=vColor.rgb,k;float g=0.;
   float gr=nn(vec3(vW.x*.9,vW.y*.06,vW.z*.9))*.6+nn(vW*.35)*.4;
   if(rb>.5){k=vec3(.22,.12,.07)*(.7+.6*n1);RGH=.6;}
-  else if(kind==${COL}||kind==${SLAB}&&!fr){k=tint*.78*(.7+.5*cc.r);}
+  else if(kind==${COL}){k=tint*.78*(.7+.5*cc.r);}else if(kind==${SLAB}&&!fr){k=(vN.z<-.5?tint*.62:vec3(.72,.70,.66))*(.8+.35*cc.r);}
   else if(kind==${SLAB}){k=tint*.72*(.75+.45*cc.r);k*=1.-.25*step(.94,max(abs(vO.x),abs(vO.y))*2.);}
-  else if(kind==${PART}){k=vec3(.46,.44,.41)*(.7+.4*cc.r)*(.7+.45*nn(vW*.9));k=mix(k,tint*.55,smoothstep(.55,.75,nn(vW*1.7)));if(bk)k*=.8;}
+  else if(kind==${PART}){k=vec3(.55,.53,.49)*(.85+.2*cc.r)*(.9+.15*nn(vW*.9));k=mix(k,k*.72,smoothstep(.6,.85,nn(vW*1.3))*.7);k*=1.-.25*smoothstep(.0,.6,vO.y+.5-.85);if(bk)k*=.8;}
   else if(kind==${ROOF}){k=fr?vec3(.25,.25,.26)*(.65+.6*gr)*(.8+.3*cc.r):tint*.7;}
   else{
     // an outer wall panel. Inside face: plaster. Cut edges: raw concrete. Outside: whatever this building's walls are made of
@@ -73,7 +73,7 @@ function wall(H, s, i, j, k, kind) { const b = H.b, { C, F } = ctx, [nx, nz] = S
   for (let a = 0; a < NU; a++) for (let c = 0; c < NV; c++) { const t = (a + .5) / NU - .5, gu = (nx ? k : i) * NU + (along.x + along.z > 0 ? a : NU - 1 - a), gv = j * NV + c; P_.set(cx + along.x * t * C, y0 + (c + .5) * h, cz + along.z * t * C); put(H, kind, i, j, k, gu, gv, P_, along, up, out, w + .01, h + .01, TH, kind === EXT ? wkey(s, pl, gu, gv) : null); } }
 // a floor or roof, as panels
 function flat(H, i, j, k, kind) { const b = H.b, { C, F } = ctx, x0 = b.x + i * C, z0 = b.z + k * C, y = b.y + j * F + (kind === ROOF ? F - .2 : .2), w = C / NR;
-  for (let a = 0; a < NR; a++) for (let c = 0; c < NR; c++) { const gu = i * NR + a, gv = k * NR + c; P_.set(x0 + (a + .5) * w, y, z0 + (c + .5) * w); put(H, kind, i, j, k, gu, gv, P_, X_.set(1, 0, 0), Y_.set(0, 0, -1), Z_.set(0, 1, 0), w + .01, w + .01, .4, wkey(kind === ROOF ? 4 : 5, j, gu, gv)); } }
+  for (let a = 0; a < NR; a++) for (let c = 0; c < NR; c++) { const gu = i * NR + a, gv = k * NR + c; P_.set(x0 + (a + .5) * w, y, z0 + (c + .5) * w); put(H, kind, i, j, k, gu, gv, P_, X_.set(1, 0, 0), Y_.set(0, 0, -1), Z_.set(0, 1, 0), kind === SLAB ? w - .3 : w + .01, kind === SLAB ? w - .3 : w + .01, kind === SLAB ? .55 : .4, wkey(kind === ROOF ? 4 : 5, j, gu, gv)); } }
 
 // build a building's shell. Called once, after the map is laid out
 export function hollow(b, sc) {
@@ -113,7 +113,7 @@ export function hollowKill(b, i, j, k) { const H = b.H; if (!H) return; const { 
   for (const q of H.byCell.get(c) || []) { if (H.kind[q] === SLAB && j > 0 && has(b, i, j - 1, k)) continue; if (H.kind[q] === SLAB && j === 0) continue; drop(H, q); }
   if (j + 1 < b.ny && !has(b, i, j + 1, k)) for (const q of H.byCell.get(idx(b, i, j + 1, k)) || []) if (H.kind[q] === SLAB) drop(H, q);
   { const { C, F } = ctx, cx = b.x + (i + .5) * C, cy = b.y + (j + .5) * F, cz = b.z + (k + .5) * C; for (const q of near(H, cx, cy, cz, C, NB)) { if (!H.alive[q] || H.cell[q] === c) continue; const dx = Math.abs(H.ctr[q * 3] - cx), dy = Math.abs(H.ctr[q * 3 + 1] - cy), dz = Math.abs(H.ctr[q * 3 + 2] - cz); if (dx > C * .9 || dy > F * .85 || dz > C * .9) continue; const e = Math.max(dx / C, dy / F, dz / C); if (hash(q, i + j * 7, k) < (1.05 - e) * 1.1) drop(H, q); else H.D[q * 4 + 1] = Math.min(1, H.D[q * 4 + 1] + .5); } }
-  for (let s = 0; s < 4; s++) { const [nx, nz] = SIDES[s], a = i + nx, d = k + nz; if (!has(b, a, j, d)) continue; const key = idx(b, a, j, d) * 4 + (s ^ 1); if (H.parts.has(key) || H.n + NU * NV > H.cap) continue; H.parts.add(key); const n0 = H.n; wall(H, s ^ 1, a, j, d, PART); for (let q = n0; q < H.n; q++) H.D[q * 4 + 1] = .3 + .5 * hash(q, i, k); H.m.count = H.n; }
+  for (let s = 0; s < 4; s++) { const [nx, nz] = SIDES[s], a = i + nx, d = k + nz; if (!has(b, a, j, d)) continue; const key = idx(b, a, j, d) * 4 + (s ^ 1); if (H.parts.has(key) || H.n + NU * NV > H.cap) continue; H.parts.add(key); const n0 = H.n; wall(H, s ^ 1, a, j, d, PART); for (let q = n0; q < H.n; q++) H.D[q * 4 + 1] = .05 + .25 * hash(q, i, k) ** 2; H.m.count = H.n; }
   H.m.instanceMatrix.needsUpdate = true; H.m.geometry.attributes.aD.needsUpdate = true; H.m.geometry.attributes.aK.needsUpdate = true; }
 
 // a falling lump: the pieces of those blocks go with it, drawn the same way. Returns the mesh to hang on the falling group
@@ -127,3 +127,5 @@ export function hollowLump(b, list, cx, cy, cz) { const H = b.H; if (!H) return 
 export function hollowHeal(b) { const H = b.H; if (!H) return; for (let q = 0; q < H.base; q++) { H.alive[q] = 1; H.m.setMatrixAt(q, H.mat[q]); H.D[q * 4] = 0; H.D[q * 4 + 1] = 0; }
   for (let q = H.base; q < H.n; q++) { H.alive[q] = 0; H.m.setMatrixAt(q, NONE); const l = H.byCell.get(H.cell[q]); if (l) { const at = l.indexOf(q); if (at >= 0) l.splice(at, 1); } } H.n = H.base; H.m.count = H.n; H.parts.clear();
   H.m.instanceMatrix.needsUpdate = true; H.m.geometry.attributes.aD.needsUpdate = true; }
+// a building put back into the grid somewhere else (it sank): draw its shell again from scratch
+export function hollowRebuild(b, sc) { const H = b.H; if (H) { sc.remove(H.m); H.m.geometry.dispose(); } b.H = null; hollow(b, sc); }
