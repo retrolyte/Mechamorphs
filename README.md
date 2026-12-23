@@ -84,3 +84,5 @@ The games look for `https://mechamorphs.onrender.com` by default. If Render give
 A free service sleeps after about 15 minutes without players; the game wakes it up, which takes up to a minute.
 
 Local test: `cd server && npm install && GAME_DIR=../game PORT=8301 node index.js`, then `node tests/mp.cjs 40` from the tests folder.
+
+**Proving Ground** (test map): a flat concrete lot with eight buildings built a new way, as hollow concrete shells: wall panels smaller than a storey, a floor slab every storey, columns and a roof. A blast punches a ragged hole with torn edges, rebar and scorch, and you see the floors and rooms inside; whole storeys still give way and buildings still come down. Conquest only, three flags. This is where the new buildings get tried before they go into the cities.
