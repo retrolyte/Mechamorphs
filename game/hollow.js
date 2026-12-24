@@ -52,7 +52,7 @@ float nn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   // soot round a hole
   k*=1.-vD.y*(.45+.4*nn(vW*.8));
   if(g>.5){GL=1.;RGH=.12;k=vec3(.035,.045,.055);}
-  if(!fr&&kind!=${SLAB}&&kind!=${ROOF})k*=.7;
+  if(!fr&&kind!=${SLAB}&&kind!=${ROOF})k*=.7;if(kind!=${EXT}||!fr)k*=.8;
   diffuseColor.rgb=k;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=RGH;').replace('#include <opaque_fragment>', `if(GL>.5){vec3 vd=normalize(vViewPosition);float fr_=pow(1.-max(dot(vd,normal),0.),3.);vec3 rf=invV*reflect(-vd,normal);rf.y=abs(rf.y)*.9+.02;outgoingLight+=min(skyAt(rf,1.),vec3(9.))*(.12+.8*fr_);}
   #include <opaque_fragment>`); };
   mat.customProgramCacheKey = () => 'hollow'; return mat;
@@ -60,8 +60,8 @@ float nn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 
 // a box on the right face: centre, the two directions it spans and the way it faces, its size across, up and thick
 function put(H, kind, i, j, k, gu, gv, p, x, y, z, w, h, t, key) {
-  const n = H.n++; X_.copy(x); Y_.copy(y); Z_.copy(z); M.makeBasis(X_, Y_, Z_); Q_.setFromRotationMatrix(M); M.compose(P_.copy(p), Q_, S_.set(w, h, t)); H.mat[n] = M.clone(); H.m.setMatrixAt(n, M);
-  H.K.set([kind, H.sty, gu, gv], n * 4); H.D.set([0, 0, 0, 0], n * 4); H.cell[n] = ctx.idx(H.b, i, j, k); H.kind[n] = kind; H.alive[n] = 1; H.ctr[n * 3] = p.x; H.ctr[n * 3 + 1] = p.y; H.ctr[n * 3 + 2] = p.z; if (key != null) { H.key.set(key, n); H.keyOf[n] = key; } (H.byCell.get(H.cell[n]) || H.byCell.set(H.cell[n], []).get(H.cell[n])).push(n); return n;
+  const n = H.n++; X_.copy(x); Y_.copy(y); Z_.copy(z); M.makeBasis(X_, Y_, Z_); Q_.setFromRotationMatrix(M); M.compose(P_.copy(p), Q_, S_.set(w, h, t)); H.m.setMatrixAt(n, M);
+  H.K.set([kind, H.sty, gu, gv], n * 4); H.D.set([0, 0, 0, 0], n * 4); if (H.city) { const b = H.b, { C, F } = ctx, c0 = ctx.idx(b, i, j, k), a = b.at[c0], sm = b.ch.m, sa = sm.geometry.attributes.aS; H.C3.set([b.x + (i + .5) * C, b.y + (j + .5) * F, b.z + (k + .5) * C], n * 3); if (sa) H.S2.set([sa.array[a * 2], sa.array[a * 2 + 1]], n * 2); if (sm.instanceColor) H.m.instanceColor.array.set(sm.instanceColor.array.subarray(a * 3, a * 3 + 3), n * 3); } H.cell[n] = ctx.idx(H.b, i, j, k); H.kind[n] = kind; H.alive[n] = 1; H.ctr[n * 3] = p.x; H.ctr[n * 3 + 1] = p.y; H.ctr[n * 3 + 2] = p.z; if (key != null) { H.key.set(key, n); H.keyOf[n] = key; } (H.byCell.get(H.cell[n]) || H.byCell.set(H.cell[n], []).get(H.cell[n])).push(n); return n;
 }
 // where a wall panel sits on its grid, for finding the one next to it: side, plane, along, up
 const wkey = (s, pl, u, v) => ((s * 128 + pl) * 1024 + u) * 1024 + v;
@@ -69,23 +69,24 @@ const wkey = (s, pl, u, v) => ((s * 128 + pl) * 1024 + u) * 1024 + v;
 // the walls of one side of one block, as panels
 function wall(H, s, i, j, k, kind) { const b = H.b, { C, F } = ctx, [nx, nz] = SIDES[s], x0 = b.x + i * C, y0 = b.y + j * F, z0 = b.z + k * C;
   const out = new T.Vector3(nx, 0, nz), up = new T.Vector3(0, 1, 0), along = new T.Vector3().crossVectors(up, out), pl = nx ? i + (nx > 0 ? 1 : 0) : k + (nz > 0 ? 1 : 0);
-  const cx = x0 + C / 2 + nx * (C / 2 - TH / 2 - (kind === PART ? .02 : 0)), cz = z0 + C / 2 + nz * (C / 2 - TH / 2 - (kind === PART ? .02 : 0)), w = C / NU, h = F / NV;
-  for (let a = 0; a < NU; a++) for (let c = 0; c < NV; c++) { const t = (a + .5) / NU - .5, gu = (nx ? k : i) * NU + (along.x + along.z > 0 ? a : NU - 1 - a), gv = j * NV + c; P_.set(cx + along.x * t * C, y0 + (c + .5) * h, cz + along.z * t * C); put(H, kind, i, j, k, gu, gv, P_, along, up, out, w + .01, h + .01, TH, kind === EXT ? wkey(s, pl, gu, gv) : null); } }
+  const nu = H.nu, nv = H.nv, cx = x0 + C / 2 + nx * (C / 2 - TH / 2 - (kind === PART ? .02 : 0)), cz = z0 + C / 2 + nz * (C / 2 - TH / 2 - (kind === PART ? .02 : 0)), w = C / nu, h = F / nv;
+  for (let a = 0; a < nu; a++) for (let c = 0; c < nv; c++) { const t = (a + .5) / nu - .5, gu = (nx ? k : i) * nu + (along.x + along.z > 0 ? a : nu - 1 - a), gv = j * nv + c; P_.set(cx + along.x * t * C, y0 + (c + .5) * h, cz + along.z * t * C); put(H, kind, i, j, k, gu, gv, P_, along, up, out, w + .01, h + .01, TH, kind === EXT ? wkey(s, pl, gu, gv) : null); } }
 // a floor or roof, as panels
-function flat(H, i, j, k, kind) { const b = H.b, { C, F } = ctx, x0 = b.x + i * C, z0 = b.z + k * C, y = b.y + j * F + (kind === ROOF ? F - .2 : .2), w = C / NR;
-  for (let a = 0; a < NR; a++) for (let c = 0; c < NR; c++) { const gu = i * NR + a, gv = k * NR + c; P_.set(x0 + (a + .5) * w, y, z0 + (c + .5) * w); put(H, kind, i, j, k, gu, gv, P_, X_.set(1, 0, 0), Y_.set(0, 0, -1), Z_.set(0, 1, 0), kind === SLAB ? w - .3 : w + .01, kind === SLAB ? w - .3 : w + .01, kind === SLAB ? .55 : .4, wkey(kind === ROOF ? 4 : 5, j, gu, gv)); } }
+function flat(H, i, j, k, kind) { const b = H.b, { C, F } = ctx, nr = H.nr, x0 = b.x + i * C, z0 = b.z + k * C, y = b.y + j * F + (kind === ROOF ? F - .2 : .2), w = C / nr;
+  for (let a = 0; a < nr; a++) for (let c = 0; c < nr; c++) { const gu = i * nr + a, gv = k * nr + c; P_.set(x0 + (a + .5) * w, y, z0 + (c + .5) * w); put(H, kind, i, j, k, gu, gv, P_, X_.set(1, 0, 0), Y_.set(0, 0, -1), Z_.set(0, 1, 0), kind === SLAB ? w - .3 : w + .01, kind === SLAB ? w - .3 : w + .01, kind === SLAB ? .55 : .4, wkey(kind === ROOF ? 4 : 5, j, gu, gv)); } }
 
 // build a building's shell. Called once, after the map is laid out
 export function hollow(b, sc) {
-  const { C, F, idx, has } = ctx; let n = 0; for (let j = 0; j < b.ny; j++) for (let k = 0; k < b.nz; k++) for (let i = 0; i < b.nx; i++) { if (!has(b, i, j, k)) continue; n += 1 + NR * NR; for (let s = 0; s < 4; s++) n += NU * NV; if (!has(b, i, j + 1, k)) n += NR * NR; }
-  const cap = n + 64, g = new T.BoxGeometry(1, 1, 1), m = new T.InstancedMesh(g, material(), cap), H = { b, m, n: 0, cap, sty: b.hst || 0, mat: [], K: new Float32Array(cap * 4), D: new Float32Array(cap * 4), cell: new Int32Array(cap), kind: new Uint8Array(cap), alive: new Uint8Array(cap), ctr: new Float32Array(cap * 3), key: new Map(), keyOf: [], byCell: new Map(), parts: new Set() };
+  const { C, F, idx, has } = ctx, city0 = !!(b.cityH && ctx.cityMat), nu = city0 ? 3 : NU, nv = city0 ? 2 : NV, nr = city0 ? 1 : NR; let n = 0; for (let j = 0; j < b.ny; j++) for (let k = 0; k < b.nz; k++) for (let i = 0; i < b.nx; i++) { if (!has(b, i, j, k)) continue; n += 1 + nr * nr; for (let s = 0; s < 4; s++) { const [a, d] = SIDES[s]; if (!has(b, i + a, j, k + d)) n += nu * nv; } if (!has(b, i, j + 1, k)) n += nr * nr; }
+  const city = !!(b.cityH && ctx.cityMat), cap = n + Math.round(n * .5) + 64, g = new T.BoxGeometry(1, 1, 1), m = new T.InstancedMesh(g, city ? ctx.cityMat() : material(), cap), H = { b, m, n: 0, cap, city, nu, nv, nr, sty: b.hst || 0, mat: null, K: new Float32Array(cap * 4), D: new Float32Array(cap * 4), C3: city ? new Float32Array(cap * 3) : null, S2: city ? new Float32Array(cap * 2) : null, cell: new Int32Array(cap), kind: new Uint8Array(cap), alive: new Uint8Array(cap), ctr: new Float32Array(cap * 3), key: new Map(), keyOf: [], byCell: new Map(), parts: new Set() };
+  { const cl = new T.Color(b.col || '#999'); for (let q = 0; q < cap; q++) m.setColorAt(q, cl); }
   b.H = H; b.hollow = 1;
   for (let j = 0; j < b.ny; j++) for (let k = 0; k < b.nz; k++) for (let i = 0; i < b.nx; i++) { if (!has(b, i, j, k)) continue;
     flat(H, i, j, k, SLAB); P_.set(b.x + i * C + .35, b.y + j * F + F / 2, b.z + k * C + .35); put(H, COL, i, j, k, 0, 0, P_, X_.set(1, 0, 0), Y_.set(0, 1, 0), Z_.set(0, 0, 1), .7, F, .7, null);
     for (let s = 0; s < 4; s++) { const [nx, nz] = SIDES[s]; if (!has(b, i + nx, j, k + nz)) wall(H, s, i, j, k, EXT); }
     if (!has(b, i, j + 1, k)) flat(H, i, j, k, ROOF); }
-  H.base = H.n; for (let q = H.n; q < cap; q++) m.setMatrixAt(q, NONE);
-  g.setAttribute('aK', new T.InstancedBufferAttribute(H.K, 4)); g.setAttribute('aD', new T.InstancedBufferAttribute(H.D, 4)); { const cl = new T.Color(b.col); for (let q = 0; q < cap; q++) m.setColorAt(q, cl); }
+  H.base = H.n; for (let q = H.n; q < cap; q++) m.setMatrixAt(q, NONE); H.mat = m.instanceMatrix.array.slice(0, H.n * 16);
+  g.setAttribute('aK', new T.InstancedBufferAttribute(H.K, 4)); g.setAttribute('aD', new T.InstancedBufferAttribute(H.D, 4)); if (city) { g.setAttribute('aC', new T.InstancedBufferAttribute(H.C3, 3)); g.setAttribute('aS', new T.InstancedBufferAttribute(H.S2, 2)); }
   m.castShadow = m.receiveShadow = true; m.count = H.n; m.computeBoundingSphere(); m.frustumCulled = true; sc.add(m); return H;
 }
 
@@ -113,18 +114,19 @@ export function hollowKill(b, i, j, k) { const H = b.H; if (!H) return; const { 
   for (const q of H.byCell.get(c) || []) { if (H.kind[q] === SLAB && j > 0 && has(b, i, j - 1, k)) continue; if (H.kind[q] === SLAB && j === 0) continue; drop(H, q); }
   if (j + 1 < b.ny && !has(b, i, j + 1, k)) for (const q of H.byCell.get(idx(b, i, j + 1, k)) || []) if (H.kind[q] === SLAB) drop(H, q);
   { const { C, F } = ctx, cx = b.x + (i + .5) * C, cy = b.y + (j + .5) * F, cz = b.z + (k + .5) * C; for (const q of near(H, cx, cy, cz, C, NB)) { if (!H.alive[q] || H.cell[q] === c) continue; const dx = Math.abs(H.ctr[q * 3] - cx), dy = Math.abs(H.ctr[q * 3 + 1] - cy), dz = Math.abs(H.ctr[q * 3 + 2] - cz); if (dx > C * .9 || dy > F * .85 || dz > C * .9) continue; const e = Math.max(dx / C, dy / F, dz / C); if (hash(q, i + j * 7, k) < (1.05 - e) * 1.1) drop(H, q); else H.D[q * 4 + 1] = Math.min(1, H.D[q * 4 + 1] + .5); } }
-  for (let s = 0; s < 4; s++) { const [nx, nz] = SIDES[s], a = i + nx, d = k + nz; if (!has(b, a, j, d)) continue; const key = idx(b, a, j, d) * 4 + (s ^ 1); if (H.parts.has(key) || H.n + NU * NV > H.cap) continue; H.parts.add(key); const n0 = H.n; wall(H, s ^ 1, a, j, d, PART); for (let q = n0; q < H.n; q++) H.D[q * 4 + 1] = .05 + .25 * hash(q, i, k) ** 2; H.m.count = H.n; }
-  H.m.instanceMatrix.needsUpdate = true; H.m.geometry.attributes.aD.needsUpdate = true; H.m.geometry.attributes.aK.needsUpdate = true; }
+  for (let s = 0; s < 4; s++) { const [nx, nz] = SIDES[s], a = i + nx, d = k + nz; if (!has(b, a, j, d)) continue; const key = idx(b, a, j, d) * 4 + (s ^ 1); if (H.parts.has(key) || H.n + H.nu * H.nv > H.cap) continue; H.parts.add(key); const n0 = H.n; wall(H, s ^ 1, a, j, d, PART); for (let q = n0; q < H.n; q++) H.D[q * 4 + 1] = .05 + .25 * hash(q, i, k) ** 2; H.m.count = H.n; }
+  H.m.instanceMatrix.needsUpdate = true; for (const a of ['aD', 'aK', 'aC', 'aS']) if (H.m.geometry.attributes[a]) H.m.geometry.attributes[a].needsUpdate = true; if (H.m.instanceColor) H.m.instanceColor.needsUpdate = true; }
 
 // a falling lump: the pieces of those blocks go with it, drawn the same way. Returns the mesh to hang on the falling group
+// copy some pieces of one mesh into a new one: their place (moved by a matrix), every value they carry, their colour
+export function copyPieces(src, sel, pre) { const g = new T.BoxGeometry(1, 1, 1), m = new T.InstancedMesh(g, src.material, sel.length), t = new T.Matrix4(), c = new T.Color();
+  for (const [nm, at] of Object.entries(src.geometry.attributes)) { if (!at.isInstancedBufferAttribute) continue; const w = at.itemSize, a = new Float32Array(sel.length * w); sel.forEach((q, n) => a.set(at.array.subarray(q * w, q * w + w), n * w)); g.setAttribute(nm, new T.InstancedBufferAttribute(a, w)); }
+  sel.forEach((q, n) => { src.getMatrixAt(q, t); m.setMatrixAt(n, t.premultiply(pre)); if (src.instanceColor) { src.getColorAt(q, c); m.setColorAt(n, c); } }); m.castShadow = true; m.frustumCulled = false; return m; }
 export function hollowLump(b, list, cx, cy, cz) { const H = b.H; if (!H) return null; const { idx } = ctx, qs = []; for (const { i, j, k } of list) for (const q of H.byCell.get(idx(b, i, j, k)) || []) if (H.alive[q]) qs.push(q); if (!qs.length) return null;
-  const g = new T.BoxGeometry(1, 1, 1), m = new T.InstancedMesh(g, material(), qs.length), K = new Float32Array(qs.length * 4), D = new Float32Array(qs.length * 4); const off = new T.Matrix4().makeTranslation(-cx, -cy, -cz);
-  m.userData.loc = new Float32Array(qs.length * 3); m.userData.out = new Uint8Array(qs.length); qs.forEach((q, n) => { m.userData.loc.set([H.ctr[q * 3] - cx, H.ctr[q * 3 + 1] - cy, H.ctr[q * 3 + 2] - cz], n * 3); });
-  qs.forEach((q, n) => { m.setMatrixAt(n, M.copy(off).multiply(H.mat[q])); K.set(H.K.subarray(q * 4, q * 4 + 4), n * 4); D.set(H.D.subarray(q * 4, q * 4 + 4), n * 4); m.setColorAt(n, new T.Color(b.col)); });
-  g.setAttribute('aK', new T.InstancedBufferAttribute(K, 4)); g.setAttribute('aD', new T.InstancedBufferAttribute(D, 4)); m.castShadow = true; m.frustumCulled = false; return m; }
+  const m = copyPieces(H.m, qs, new T.Matrix4().makeTranslation(-cx, -cy, -cz)); m.userData.loc = new Float32Array(qs.length * 3); m.userData.out = new Uint8Array(qs.length); qs.forEach((q, n) => m.userData.loc.set([H.ctr[q * 3] - cx, H.ctr[q * 3 + 1] - cy, H.ctr[q * 3 + 2] - cz], n * 3)); return m; }
 
 // between matches: every piece back as it was, the inside walls taken down
-export function hollowHeal(b) { const H = b.H; if (!H) return; for (let q = 0; q < H.base; q++) { H.alive[q] = 1; H.m.setMatrixAt(q, H.mat[q]); H.D[q * 4] = 0; H.D[q * 4 + 1] = 0; }
+export function hollowHeal(b) { const H = b.H; if (!H) return; H.m.instanceMatrix.array.set(H.mat); for (let q = 0; q < H.base; q++) { H.alive[q] = 1; H.D[q * 4] = 0; H.D[q * 4 + 1] = 0; }
   for (let q = H.base; q < H.n; q++) { H.alive[q] = 0; H.m.setMatrixAt(q, NONE); const l = H.byCell.get(H.cell[q]); if (l) { const at = l.indexOf(q); if (at >= 0) l.splice(at, 1); } } H.n = H.base; H.m.count = H.n; H.parts.clear();
   H.m.instanceMatrix.needsUpdate = true; H.m.geometry.attributes.aD.needsUpdate = true; }
 // a building put back into the grid somewhere else (it sank): draw its shell again from scratch

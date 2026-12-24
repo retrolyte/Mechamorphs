@@ -9,7 +9,7 @@ import { botGear, KINDS } from './ranks.js';
 import { SLOTS } from './parts.js';
 import { Convoy, SETUP } from './convoy.js'; import { STOPS, LONG } from './route.js'; import { PASS } from './pass.js';
 const V = T.Vector3, t1 = new V(), t2 = new V(), clamp = T.MathUtils.clamp;
-export const SIDE = ['#4fb4ff', '#ff5a4a'], R_CAP = 36, SIZE = LITE ? 6 : BIG ? 24 : CITY ? 12 : 10, SQ = 4;
+export const SIDE = ['#4fb4ff', '#ff5a4a'], R_CAP = 36, SIZE = LAB ? 0 : LITE ? 6 : BIG ? 24 : CITY ? 12 : 10, SQ = 4;
 // attrition: each side's tickets, and how many a second they lose for each flag the other side holds over them
 export const TICKETS = BIG ? 400 : 250; const BLEED = BIG ? .2 : .1; export const SQUADS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot']; // phones get six a side
 
