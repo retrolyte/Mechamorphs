@@ -6,7 +6,7 @@
 import * as T from 'three';
 const V = T.Vector3;
 
-const HOLD = ['fire', 'ads', 'jump', 'run', 'guard'], ONCE = ['jumpHit', 'dash', 'flip', 'swap', 'fold', 'skill', 'reload', 'melee', 'cable', 'over', 'heavy'];
+const HOLD = ['fire', 'ads', 'jump', 'run', 'guard', 'dashH'], ONCE = ['jumpHit', 'dash', 'flip', 'swap', 'fold', 'skill', 'reload', 'melee', 'cable', 'over', 'heavy'];
 const KINDS = ['', 'wolf', 'falcon', 'ape', 'how', 'truck', 'rail', 'heli', 'scorp'];
 const RATE = 1 / 15, r2 = x => Math.round(x * 100) / 100, r1 = x => Math.round(x * 10) / 10;
 export const DEFAULT_SERVER = 'https://mechamorphs.onrender.com';
@@ -141,7 +141,7 @@ export const NET = {
   },
 };
 const roOf = (o, k) => { for (let p = Object.getPrototypeOf(o); p; p = Object.getPrototypeOf(p)) { const d = Object.getOwnPropertyDescriptor(p, k); if (d) return !!d.get && !d.set; } return false; };
-const PROTO = 1; // raise when the messages change, so different versions can't join each other
+const PROTO = 2; // raise when the messages change, so different versions can't join each other
 const TF = ['phase', 't', 'sp', 'w', 'side', 'dir', 'team', 'open', 'y', 'alive', 'berth', 'docked', 'holding', 'ready', 'small'];
 function wrapA(a) { return ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; }
 export const NETW = NET;
